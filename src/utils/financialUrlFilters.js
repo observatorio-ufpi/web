@@ -1,4 +1,5 @@
 import { municipios, Regioes, FaixaPopulacional } from './municipios.mapping';
+import { ANO_FINAL_RREO_MUNICIPAL } from './anosFinanceiros';
 
 // Filtros da página /municipios <-> query string da URL, pra que a consulta
 // sobreviva ao F5 e possa ser compartilhada por link
@@ -6,7 +7,7 @@ import { municipios, Regioes, FaixaPopulacional } from './municipios.mapping';
 // Usado pelo RevenueTableContainer (aplica e grava) e pela sidebar (mostra preenchido).
 
 const ANO_MIN = 2007;
-const ANO_MAX = 2024;
+const ANO_MAX = ANO_FINAL_RREO_MUNICIPAL;
 
 const TABELAS_VALIDAS = [
   'ownRevenues',

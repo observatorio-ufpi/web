@@ -15,6 +15,7 @@ import { cores } from '../../../../../../theme/tokens';
 import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import { formatarMoedaCompacta } from '../tables/SummaryCards';
 import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
+import { ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 
 // Comparação de 2 a 4 municípios num mesmo ano, para um tipo de dado.
 // Uma única consulta traz todos os municípios do ano (a mesma usada nos cards);
@@ -22,7 +23,7 @@ import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 // /comparar?tabela=constitutionalLimitMde&ano=2023&municipios=220670,221100
 
 const ANO_MIN = 2007;
-const ANO_MAX = 2024;
+const ANO_MAX = ANO_FINAL_RREO_MUNICIPAL;
 const MAX_MUNICIPIOS = 4;
 const TABELAS = tableOptions.filter((t) => TABLE_MAPPINGS[t.value]?.resumo);
 

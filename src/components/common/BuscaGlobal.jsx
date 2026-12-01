@@ -4,6 +4,7 @@ import { FaSearch, FaMapMarkerAlt, FaMapMarkedAlt, FaTable, FaFileAlt, FaBook } 
 import { municipios, Regioes } from '../../utils/municipios.mapping.jsx';
 import { tableOptions } from '../pages/education/financial/municipality/tables/tableConfig.js';
 import { GLOSSARIO } from '../../utils/glossario';
+import { ANO_FINAL_RREO_MUNICIPAL } from '../../utils/anosFinanceiros';
 
 // Busca do site: municípios, territórios, tabelas, páginas e termos do glossário.
 // Duas formas de usar as mesmas peças (buscarResultados + ListaResultados):
@@ -59,8 +60,8 @@ const ITENS = [
   ...tableOptions.map((t) => ({
     tipo: 'tabela',
     titulo: t.label,
-    detalhe: 'Tabela financeira · todos os municípios em 2024',
-    destino: `/municipios?tabela=${t.value}&anoInicial=2024&anoFinal=2024`,
+    detalhe: `Tabela financeira · todos os municípios em ${ANO_FINAL_RREO_MUNICIPAL}`,
+    destino: `/municipios?tabela=${t.value}&anoInicial=${ANO_FINAL_RREO_MUNICIPAL}&anoFinal=${ANO_FINAL_RREO_MUNICIPAL}`,
     chave: semAcento(t.label),
   })),
   ...PAGINAS.map((p) => ({ tipo: 'pagina', titulo: p.titulo, destino: p.destino, chave: semAcento(`${p.titulo} ${p.extra}`) })),

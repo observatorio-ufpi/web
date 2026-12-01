@@ -13,6 +13,7 @@ import { formatarMoedaCompacta } from '../tables/SummaryCards';
 import MapaIndicador from './MapaIndicador';
 import { FaListOl, FaMapMarkedAlt } from 'react-icons/fa';
 import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
+import { ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 
 // Ranking (lista ou mapa): os municípios com os maiores e os menores valores de um dado num ano,
 // com filtro por território e faixa populacional. Valores em reais podem ser vistos
@@ -21,7 +22,7 @@ import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 // /ranking?tabela=constitutionalLimitMde&coluna=...&ano=2024&territorio=...&faixa=...&porHab=1
 
 const ANO_MIN = 2007;
-const ANO_MAX = 2024;
+const ANO_MAX = ANO_FINAL_RREO_MUNICIPAL;
 const TAMANHO = 10;
 const TABELAS = tableOptions.filter((t) => TABLE_MAPPINGS[t.value]?.resumo);
 

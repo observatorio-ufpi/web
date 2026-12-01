@@ -13,6 +13,7 @@ import '../../style/HomePage.css';
 import { lerRecentes, limparRecentes } from '../../utils/municipiosRecentes';
 // Código IBGE de 6 dígitos (o mesmo do banco e do perfil); citiesMapping usa 7
 import { municipios as municipiosBanco, Regioes as RegioesBanco } from '../../utils/municipios.mapping.jsx';
+import { ANO_FINAL_RREO_MUNICIPAL } from '../../utils/anosFinanceiros';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -401,7 +402,7 @@ const Home = () => {
             {[
               [224, 'municípios'],
               [12, 'territórios de desenvolvimento'],
-              [18, 'anos de dados, desde 2007'],
+              [ANO_FINAL_RREO_MUNICIPAL - 2007 + 1, 'anos de dados, desde 2007'],
               [80, 'tipos de dados financeiros e educacionais', '+'],
             ].map(([n, rotulo, prefixo]) => (
               <div key={rotulo} className="px-3">
