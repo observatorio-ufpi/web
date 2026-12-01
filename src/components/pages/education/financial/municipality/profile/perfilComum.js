@@ -1,6 +1,7 @@
+import { ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 // Constantes e funções usadas pelos perfis de município e de território.
 
-export const ANO_FINAL = 2024;
+export const ANO_FINAL = ANO_FINAL_RREO_MUNICIPAL;
 // Período escolhido no topo (fica na URL: ?periodo=5|10|todos)
 export const PERIODOS = [
   { valor: '5', rotulo: 'Últimos 5 anos', anoInicial: ANO_FINAL - 4 },

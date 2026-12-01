@@ -9,7 +9,7 @@ import { cores } from '../../theme/tokens';
 const FONTE_RREO =
   'RREO — Relatório Resumido da Execução Orçamentária, Anexo 8 (Demonstrativo das Receitas e Despesas com MDE), 6º bimestre, publicado no SIOPE/FNDE. Elaboração: OPEPI/UFPI.';
 const PERIODO_RREO =
-  'Anual (6º bimestre, que representa o acumulado do exercício). Série de 2007 a 2024, conforme a disponibilidade de cada município e ano.';
+  'Anual (6º bimestre, que representa o acumulado do exercício). Série de 2007 a 2025, conforme a disponibilidade de cada município e ano.';
 const VALORES_RREO =
   'Valores nominais em reais, como declarados pelo município. O botão "Correção monetária" atualiza os valores pelo IPCA para comparar anos diferentes.';
 const LAYOUT_RREO =
