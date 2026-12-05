@@ -4,6 +4,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSidebar } from '../layouts/FinancialLayout';
 import FilterComponent from '../helpers/TableFilters';
 import { lerFiltrosMunicipaisDaUrl } from '../../utils/financialUrlFilters';
+import { lerMunicipioAtual, salvarMunicipioAtual } from '../../utils/municipioAtual';
+import { ANO_FINAL_RREO_MUNICIPAL } from '../../utils/anosFinanceiros';
 import BotaoFiltrosCelular from './BotaoFiltrosCelular';
 import { abrirBuscaGlobal } from './BuscaGlobal';
 import { FaSearch } from 'react-icons/fa';
@@ -15,13 +17,20 @@ const FinancialCategorySidebar = () => {
 
   // Se a página abriu por um link com filtros (/municipios?tabela=...), a sidebar
   // já mostra esses filtros preenchidos — quem aplica a consulta é o RevenueTableContainer.
+  // Em /indicadores vale o mesmo: o endereço guarda a consulta (ChartContainer).
+  const paginaMunicipal = ['/municipios', '/indicadores'].includes(location.pathname);
   const [filtrosDaUrl] = useState(() =>
-    location.pathname === '/municipios' ? lerFiltrosMunicipaisDaUrl(location.search) : null
+    paginaMunicipal ? lerFiltrosMunicipaisDaUrl(location.search) : null
   );
 
-  // Estados para os filtros
-  const [selectedMunicipio, setSelectedMunicipio] = useState(filtrosDaUrl?.codigoMunicipio || null);
-  const [anoInicial, setAnoInicial] = useState(filtrosDaUrl?.anoInicial || 2007);
+  // Estados para os filtros. Sem filtros no endereço, propõe o último município
+  // escolhido (utils/municipioAtual) — as páginas municipais abrem com ele.
+  const municipioInicial = filtrosDaUrl?.codigoMunicipio || (paginaMunicipal && !filtrosDaUrl ? lerMunicipioAtual() : null);
+  const [selectedMunicipio, setSelectedMunicipio] = useState(municipioInicial);
+  // /municipios sem filtros e sem município abre com todos os municípios no último ano
+  const [anoInicial, setAnoInicial] = useState(
+    filtrosDaUrl?.anoInicial || (location.pathname === '/municipios' && !municipioInicial ? ANO_FINAL_RREO_MUNICIPAL : 2007)
+  );
   const [anoFinal, setAnoFinal] = useState(filtrosDaUrl?.anoFinal || 2025);
   const [selectedTableType, setSelectedTableType] = useState(filtrosDaUrl?.tableType || 'ownRevenues');
   const [selectedStateTableType, setSelectedStateTableType] = useState('tabela1');
@@ -61,6 +70,8 @@ const FinancialCategorySidebar = () => {
 
   const handleFilterChange = (filters) => {
     setFiltrosAtivos(contarFiltros(filters));
+    // lembra o município escolhido para as outras seções (tabelas, indicadores, ranking, comparação)
+    if (['municipios', 'indicadores'].includes(getCurrentCategory())) salvarMunicipioAtual(filters.codigoMunicipio || null);
     setSelectedMunicipio(filters.codigoMunicipio);
     setAnoInicial(filters.anoInicial);
     setAnoFinal(filters.anoFinal);
@@ -214,7 +225,7 @@ const FinancialCategorySidebar = () => {
               showStateIndicatorTypeFilter={currentCategory === 'indicadores-estaduais'}
               selectedStateIndicatorType={selectedStateIndicatorType}
               selectedStateSubIndicatorType={selectedStateSubIndicatorType}
-              showMunicipalIndicatorTypeFilter={currentCategory === 'indicadores'}
+              showMunicipalIndicatorTypeFilter={false /* o indicador é escolhido no catálogo da página */}
               selectedMunicipalIndicatorType={selectedMunicipalIndicatorType}
               selectedMunicipalSubIndicatorType={selectedMunicipalSubIndicatorType}
               showMunicipioFilters={currentCategory === 'municipios' || currentCategory === 'indicadores'}

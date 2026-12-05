@@ -16,6 +16,7 @@ import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import { formatarMoedaCompacta } from '../tables/SummaryCards';
 import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 import { ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
+import { lerMunicipioAtual } from '../../../../../../utils/municipioAtual';
 
 // Comparação de 2 a 4 municípios num mesmo ano, para um tipo de dado.
 // Uma única consulta traz todos os municípios do ano (a mesma usada nos cards);
@@ -53,8 +54,9 @@ const lerUrl = (search) => {
   const p = new URLSearchParams(search);
   const tabela = TABLE_MAPPINGS[p.get('tabela')] ? p.get('tabela') : 'constitutionalLimitMde';
   const anoNum = Number(p.get('ano'));
-  const ano = anoNum >= ANO_MIN && anoNum <= ANO_MAX ? anoNum : 2023;
-  const lista = (p.get('municipios') || '').split(',').filter((c) => municipios[c]).slice(0, MAX_MUNICIPIOS);
+  const ano = anoNum >= ANO_MIN && anoNum <= ANO_MAX ? anoNum : ANO_MAX;
+  // sem municípios no endereço, começa com o último escolhido nas outras seções
+  const lista = (p.has('municipios') ? p.get('municipios').split(',') : [lerMunicipioAtual()]).filter((c) => c && municipios[c]).slice(0, MAX_MUNICIPIOS);
   const colunas = Object.keys(TABLE_MAPPINGS[tabela].map);
   const colunaPedida = p.get('coluna');
   const coluna = tabela === 'complementaryProtocol' && colunas.includes(colunaPedida)
