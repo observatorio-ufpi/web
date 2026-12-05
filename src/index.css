@@ -16,7 +16,34 @@
   --color-atende: #2E6E4F;
   --color-atencao: #A65A0B;
   --color-nao-atende: #A33A2B;
+  /* cores do Piauí (ver theme/tokens.js) */
+  --color-delta: #0A82A8;
+  --color-delta-texto: #1F5F73;
+  --color-caju: #E8A020;
+  --color-carnauba: #4A8F2C;
 }
+
+/* Borda com o brilho da opala de Pedro II: acende ao passar o mouse ou focar.
+   Um lugar só por tela (hoje: a busca da página inicial). */
+.borda-opala { position: relative; }
+.borda-opala::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(115deg, #1F5F73, #3E97B5 30%, #8FD3C7 55%, #C9B6EC 78%, #E8A020, #1F5F73);
+  background-size: 220% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .25s;
+  pointer-events: none;
+}
+.borda-opala:hover::before, .borda-opala:focus-within::before { opacity: 1; animation: brilho-opala 3.5s linear infinite; }
+@keyframes brilho-opala { to { background-position: 220% 0; } }
+@media (prefers-reduced-motion: reduce) { .borda-opala:hover::before, .borda-opala:focus-within::before { animation: none; } }
 
 /* Variáveis CSS globais */
 :root {

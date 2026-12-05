@@ -25,7 +25,7 @@ const MapaIndicador = lazy(() => import('../ranking/MapaIndicador'));
 //   - composição: último ano fonte por fonte, impostos próprios no tempo e pilha ano a ano.
 // Configuração de cada indicador: utils/indicadoresMunicipais.js.
 
-const COR_GRUPO = '#0A82A8';
+const COR_GRUPO = cores.delta; // petróleo: a referência
 // paleta validada (validate_palette.js, todos os pares): município + até 3 comparados
 const CORES_COMPARACAO = ['#E8A020', '#0A82A8', '#4A8F2C'];
 const MAX_COMPARAR = 3;
@@ -133,7 +133,7 @@ const posicao = (valoresPorMun, cod, ano) => {
 };
 
 // Todos os municípios (ou só os do grupo) de um ano, em ordem; mapa do mesmo ano.
-const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filtros }) => {
+const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filtros, permiteNegativo }) => {
   const [ano, setAno] = useState(anos[anos.length - 1]);
   const [mostrarMapa, setMostrarMapa] = useState(false);
   useEffect(() => { if (!anos.includes(ano)) setAno(anos[anos.length - 1]); }, [anos, ano]);
@@ -157,6 +157,12 @@ const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filt
     };
   }, [valores, ano, minimo, mediana, fmt]);
   const min = minimo ? minimo(ano) : null;
+  // mapa de duas cores quando o dado tem lado: abaixo/acima do mínimo legal, perde/ganha
+  const divergente = useMemo(() => {
+    if (typeof min === 'number') return { centro: min, abaixo: `abaixo do mínimo de ${min}%`, acima: 'cumpriu o mínimo' };
+    if (permiteNegativo) return { centro: 0, abaixo: 'perde (contribui mais do que recebe)', acima: 'ganha (recebe mais do que contribui)', tolerancia: 3 };
+    return null;
+  }, [min, permiteNegativo]);
   const cab = ['Município', 'Posição', 'Valor', 'Diferença p/ mediana do Piauí', ...(typeof min === 'number' ? [`Mínimo de ${min}%`] : [])];
   const noRecorte = (c) => {
     const m = municipios[c];
@@ -182,7 +188,7 @@ const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filt
         </div>
         {mostrarMapa && (
           <Suspense fallback={<Loading />}>
-            <MapaIndicador ranking={ranking} noRecorte={noRecorte} formatar={(v) => fmt.exato(v)} />
+            <MapaIndicador ranking={ranking} noRecorte={noRecorte} formatar={(v) => fmt.exato(v)} divergente={divergente} />
           </Suspense>
         )}
         <TabelaOrdenavel cabecalho={cab} linhas={linhas} destacar={[cod, ...comparados].filter(Boolean)} alturaMax={420} ordemInicial={{ col: 1, desc: false }} />
@@ -492,7 +498,7 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
       </div>
       {notas.length > 0 && <div className="flex flex-col gap-1 text-xs text-muted">{notas.map((n) => <p key={n}><TextoGlossario>{n}</TextoGlossario></p>)}</div>}
       <div data-nao-exportar="sim" className="flex flex-col gap-3">
-        <ListaEMapa valores={dados.grupo || dados.todos} anos={anosLista} cod={cod} comparados={comps} minimo={cfg.minimo} fmt={fmt} filtros={filtros}
+        <ListaEMapa valores={dados.grupo || dados.todos} anos={anosLista} cod={cod} comparados={comps} minimo={cfg.minimo} permiteNegativo={cfg.permiteNegativo} fmt={fmt} filtros={filtros}
           mediana={(ano) => pontos.find((p) => p.ano === String(ano))?.mediana} />
         <TabelaRecolhida cabecalho={cabTabela} linhas={linhasTabela} />
         {!embutido && <Exportar nomeArquivo={`opepi-${indicador}${cod ? `-${cod}` : ''}`} planilhas={planilhas} alvo={ref} />}

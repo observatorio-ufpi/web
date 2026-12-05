@@ -38,7 +38,7 @@ const BuscaInicio = () => {
 
   return (
     <div ref={caixaRef} className="relative">
-      <div className={`flex items-center gap-3 rounded-2xl border bg-white px-4 shadow-sm transition-colors ${mostrarLista ? 'border-brand' : 'border-line'}`}>
+      <div className={`borda-opala flex items-center gap-3 rounded-2xl border bg-white px-4 shadow-sm transition-colors ${mostrarLista ? 'border-transparent' : 'border-line'}`}>
         <FaSearch className="shrink-0 text-muted" aria-hidden="true" />
         <input
           ref={inputRef}

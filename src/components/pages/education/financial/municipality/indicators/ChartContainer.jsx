@@ -67,7 +67,7 @@ const Catalogo = ({ atual, onEscolher }) => (
                 onClick={() => onEscolher(k)}
                 aria-pressed={ativo}
                 title={INDICADORES[k].titulo}
-                className={`text-xs font-semibold rounded-full px-2.5 py-1 border transition-colors focus-visible:outline-2 ${ativo ? 'bg-brand border-brand text-white' : 'bg-white border-line-strong text-texto hover:border-brand hover:text-brand'}`}
+                className={`text-xs font-semibold rounded-full px-2.5 py-1 border transition-colors focus-visible:outline-2 focus-visible:outline-delta ${ativo ? 'bg-brand border-brand text-white' : 'bg-white border-line-strong text-texto hover:border-delta hover:text-delta-texto hover:bg-delta/5'}`}
               >
                 {INDICADORES[k].curto}
               </button>

@@ -1,14 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { municipios } from '../../../../../../utils/municipios.mapping.jsx';
+import { cores } from '../../../../../../theme/tokens';
 
-// Mapa do Piauí colorido pelo indicador do ranking (5 faixas por quantil).
+// Mapa do Piauí colorido pelo indicador do ranking.
+//   - dado sem lado ("quanto"): 5 faixas por quantil, terracota do claro ao escuro;
+//   - dado com lado (ganha/perde, acima/abaixo do mínimo): escala de duas cores,
+//     terracota abaixo do centro, petróleo acima e areia perto dele. Vale quando a
+//     prop `divergente` ({ centro, abaixo, acima, tolerancia }) vem preenchida ou,
+//     sem ela, quando há valores negativos e positivos (centro 0).
 // Os polígonos vêm de public/images/mapa-piaui.svg (o mesmo da home), com ids
 // IBGE de 7 dígitos; aqui viram 6 para casar com o banco.
 // Passar o mouse (ou tocar) mostra o valor; o link leva ao perfil do município.
 
-const CORES = ['#ECD5C7', '#DBB49D', '#C38A6C', '#A8603F', '#733A23'];
-const COR_FORA = '#EEEBEA'; // fora do território/faixa escolhidos
+const CORES = cores.mapaSequencial;
+const DIV_ABAIXO = cores.mapaDivergente.slice(0, 3); // do mais longe ao mais perto do centro
+const DIV_NEUTRO = cores.mapaDivergente[3];
+const DIV_ACIMA = cores.mapaDivergente.slice(4); // do mais perto ao mais longe do centro
+const COR_FORA = '#F3F1F0'; // fora do território/faixa escolhidos
 const COR_SEM_DADO = '#D6D0CD';
 
 let promessaPoligonos = null;
@@ -28,8 +37,16 @@ const carregarPoligonos = () => {
   return promessaPoligonos;
 };
 
+// até 3 cortes que dividem a lista em partes iguais (sem repetir)
+const cortesIguais = (valores, partes) => {
+  const o = [...valores].sort((a, b) => a - b);
+  if (!o.length) return [];
+  return [...new Set(Array.from({ length: partes - 1 }, (_, i) => o[Math.floor(((i + 1) / partes) * o.length)]))];
+};
+
 // ranking: [{ codigo, nome, valor, posicao }] já filtrado e ordenado; noRecorte(codigo) → bool
-const MapaIndicador = ({ ranking, noRecorte, formatar }) => {
+// divergente (opcional): { centro, abaixo: 'rótulo', acima: 'rótulo', tolerancia }
+const MapaIndicador = ({ ranking, noRecorte, formatar, divergente }) => {
   const [poligonos, setPoligonos] = useState(null);
   const [erro, setErro] = useState(false);
   // fixado: último município clicado (fica no painel); sobre: o que está sob o mouse agora
@@ -68,28 +85,60 @@ const MapaIndicador = ({ ranking, noRecorte, formatar }) => {
     };
   }, []);
 
-  const { porCodigo, limites } = useMemo(() => {
+  const { porCodigo, faixas, div } = useMemo(() => {
     const mapa = Object.fromEntries(ranking.map((it) => [it.codigo, it]));
-    const crescente = ranking.map((it) => it.valor).sort((a, b) => a - b);
-    const corte = (q) => crescente[Math.min(crescente.length - 1, Math.floor(q * crescente.length))];
-    return { porCodigo: mapa, limites: crescente.length ? [0.2, 0.4, 0.6, 0.8].map(corte) : [] };
-  }, [ranking]);
+    const valores = ranking.map((it) => it.valor);
+    const temLados = valores.some((v) => v < 0) && valores.some((v) => v > 0);
+    const d = divergente || (temLados ? { centro: 0, abaixo: 'abaixo de zero', acima: 'acima de zero' } : null);
+    if (d && valores.length) {
+      const tol = d.tolerancia ?? 0;
+      const lo = d.centro - tol;
+      const hi = d.centro + tol;
+      const ehAcima = (v) => (tol > 0 ? v > hi : v >= hi);
+      // cada lado em até 3 tons com quantidades parecidas; perto do centro, areia.
+      // Com menos faixas num lado, ficam os tons mais fortes (1 município abaixo do mínimo não some).
+      const ca = cortesIguais(valores.filter((v) => v < lo), 3);
+      const cb = cortesIguais(valores.filter(ehAcima), 3);
+      const lista = [];
+      const bA = [-Infinity, ...ca.filter((c) => c < lo), lo];
+      bA.slice(0, -1).forEach((de, k) => {
+        const ate = bA[k + 1];
+        lista.push({ cor: DIV_ABAIXO[k], de, ate, testa: (v) => v >= de && v < ate });
+      });
+      if (tol > 0) lista.push({ cor: DIV_NEUTRO, de: lo, ate: hi, neutro: true, testa: (v) => v >= lo && v <= hi });
+      const bB = [hi, ...cb.filter((c) => c > hi), Infinity];
+      bB.slice(0, -1).forEach((de, k) => {
+        const ate = bB[k + 1];
+        lista.push({ cor: DIV_ACIMA[DIV_ACIMA.length - (bB.length - 1) + k], de, ate, testa: (v) => (k === 0 ? ehAcima(v) : v >= de) && v < ate });
+      });
+      return { porCodigo: mapa, faixas: lista, div: d };
+    }
+    const bordas = [-Infinity, ...cortesIguais(valores, 5), Infinity];
+    return {
+      porCodigo: mapa,
+      faixas: valores.length
+        ? bordas.slice(0, -1).map((de, k) => {
+          const ate = bordas[k + 1];
+          return { cor: CORES[k + (CORES.length - (bordas.length - 1))], de, ate, testa: (v) => v >= de && v < ate };
+        })
+        : [],
+      div: null,
+    };
+  }, [ranking, divergente]);
 
+  const faixaDe = (v) => faixas.find((f) => f.testa(v));
   const corDe = (codigo) => {
     if (!noRecorte(codigo)) return COR_FORA;
     const it = porCodigo[codigo];
     if (!it) return COR_SEM_DADO;
-    const faixa = limites.filter((l) => it.valor >= l).length;
-    return CORES[Math.min(faixa, CORES.length - 1)];
+    return faixaDe(it.valor)?.cor || COR_SEM_DADO;
   };
+  const contar = (f) => ranking.filter((it) => faixaDe(it.valor) === f).length;
 
   if (erro) return <p className="text-sm text-muted">Não foi possível carregar o mapa.</p>;
   if (!poligonos) return <div className="h-[520px] animate-pulse rounded-[14px] bg-white" aria-hidden="true" />;
 
   const itemFoco = foco && (porCodigo[foco] || { codigo: foco, nome: municipios[foco]?.nomeMunicipio || foco });
-  const faixasLegenda = limites.length
-    ? CORES.map((cor, i) => ({ cor, de: i === 0 ? null : limites[i - 1], ate: i < limites.length ? limites[i] : null }))
-    : [];
 
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_260px]">
@@ -158,10 +207,20 @@ const MapaIndicador = ({ ranking, noRecorte, formatar }) => {
         <div className="rounded-[14px] border border-line bg-white p-4">
           <p className="mb-2 text-[13px] font-semibold text-ink">Legenda</p>
           <ul className="space-y-1.5 text-[13px] text-texto">
-            {faixasLegenda.map((f) => (
+            {div && (
+              <li className="flex justify-between text-xs font-semibold">
+                <span className="text-brand">↓ {div.abaixo}</span>
+                <span className="text-delta-texto">{div.acima} ↑</span>
+              </li>
+            )}
+            {(div ? faixas : [...faixas].reverse()).filter((f) => contar(f) > 0).map((f) => (
               <li key={f.cor} className="flex items-center gap-2">
                 <span className="h-3.5 w-6 shrink-0 rounded-sm border border-black/5" style={{ backgroundColor: f.cor }} />
-                {f.de === null ? `abaixo de ${formatar(f.ate)}` : f.ate === null ? `${formatar(f.de)} ou mais` : `${formatar(f.de)} a ${formatar(f.ate)}`}
+                <span className="min-w-0 flex-1">
+                  {f.de === -Infinity ? `abaixo de ${formatar(f.ate)}` : f.ate === Infinity ? `${formatar(f.de)} ou mais` : `${formatar(f.de)} a ${formatar(f.ate)}`}
+                  {f.neutro ? ' (perto do centro)' : ''}
+                </span>
+                <span className="tabular-nums text-muted">{contar(f)}</span>
               </li>
             ))}
             <li className="flex items-center gap-2">
@@ -173,7 +232,11 @@ const MapaIndicador = ({ ranking, noRecorte, formatar }) => {
               fora do recorte
             </li>
           </ul>
-          <p className="mt-2 text-xs text-muted">Cada cor reúne cerca de 1/5 dos municípios do recorte.</p>
+          <p className="mt-2 text-xs text-muted">
+            {div
+              ? `Terracota: ${div.abaixo}; azul-petróleo: ${div.acima}. Quanto mais escura, mais longe de ${formatar(div.centro)}. O número ao lado conta os municípios.`
+              : 'Cada cor reúne cerca de 1/5 dos municípios do recorte; o número ao lado conta os municípios.'}
+          </p>
         </div>
       </aside>
     </div>
