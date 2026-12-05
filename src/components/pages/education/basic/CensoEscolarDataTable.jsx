@@ -182,7 +182,7 @@ function CensoEscolarDataTable({ data, title }) {
 
   return (
     <Box sx={{ padding: 2 }}>
-      <TituloConsultaEducacional texto={title} area="Condições de oferta" />
+      <TituloConsultaEducacional texto={title} area="Condições de oferta" ficha="condicoes" />
 
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 2, gap: '12px' }}>
         <Button

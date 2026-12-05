@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { Box } from '@mui/material';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Loading } from '../../../ui';
 import { useEducationV2Filters } from '../../../../contexts/EducationV2FilterContext';
 import { getFatos } from '../../../../services/educacaoV2Service';
 import { descreverLocal, filtrarMunicipios } from './filtrarMunicipios';
 import TabelaV2 from './TabelaV2';
+import PageHeader, { periodoEtiqueta } from '../../../common/PageHeader';
+import AcoesPagina from '../../../common/AcoesPagina';
+import EmptyState from '../../../common/EmptyState';
+import DataSourceNote from '../../../common/DataSourceNote';
+import { salvarMunicipioAtual } from '../../../../utils/municipioAtual';
 
 const INDICADOR_LABELS = {
   matriculas: 'Número de matrículas',
@@ -17,7 +22,9 @@ const INDICADOR_LABELS = {
 };
 
 /**
- * Página /dados-educacionais/basica-v2 — consome a API v2 (schema educacao_v2).
+ * Página /dados-educacionais/basica (antes /basica-v2) — consome a API v2 (schema educacao_v2).
+ * Tem o kit das páginas de dados: cabeçalho com Copiar link · Ficha técnica · Como citar,
+ * consulta no endereço, município lembrado entre seções e fonte no rodapé.
  *
  * A consulta é dirigida pelos filtros do EducationV2Sidebar: indicador +
  * recorte do catálogo + anos (restritos pelo catálogo/era) + localização.
@@ -25,7 +32,6 @@ const INDICADOR_LABELS = {
  * requisições por município como na página v1.
  */
 const BasicEducationV2Page = () => {
-  const theme = useTheme();
   const filters = useEducationV2Filters();
 
   const [resposta, setResposta] = useState(null);
@@ -81,7 +87,7 @@ const BasicEducationV2Page = () => {
         );
       } catch (e) {
         console.error('Erro na consulta v2:', e);
-        setErro('Erro ao consultar a API. Verifique se o servidor está no ar.');
+        setErro('Erro ao consultar a API.');
         setResposta(null);
       } finally {
         setCarregando(false);
@@ -102,39 +108,64 @@ const BasicEducationV2Page = () => {
     filters.gerencia,
   ]);
 
+  // Consulta no endereço (link copiável, voltar) e município lembrado entre seções
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    if (!filters.recorte || filters.pedidoInicial) return;
+    const p = new URLSearchParams({ indicador: filters.indicador, recorte: filters.recorte.recorte });
+    if (filters.d1) p.set('d1', filters.d1);
+    if (filters.era) p.set('era', filters.era);
+    p.set('anoInicial', String(filters.startYear));
+    p.set('anoFinal', String(filters.endYear));
+    if (filters.city) p.set('municipio', String(filters.city).slice(0, 6));
+    if (filters.territory) p.set('territorio', filters.territory);
+    if (filters.faixaPopulacional) p.set('faixa', filters.faixaPopulacional);
+    if (filters.aglomerado) p.set('aglomerado', filters.aglomerado);
+    if (filters.gerencia) p.set('gre', filters.gerencia);
+    const busca = `?${p}`;
+    if (busca !== location.search) navigate({ search: busca }, { replace: !location.search });
+  }, [filters.indicador, filters.recorte, filters.d1, filters.era, filters.startYear, filters.endYear, filters.city, filters.territory, filters.faixaPopulacional, filters.aglomerado, filters.gerencia]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (filters.city) salvarMunicipioAtual(String(filters.city).slice(0, 6));
+  }, [filters.city]);
+
+  const debug = new URLSearchParams(location.search).get('debug') === '1';
+  const local = descreverLocal(filters);
+  const periodo = periodoEtiqueta(filters.startYear, filters.endYear);
+  const nomeIndicador = INDICADOR_LABELS[filters.indicador] || filters.indicador;
+
   return (
     <div className="app-container">
+      <PageHeader
+        caminho="Dados educacionais  ›  Educação básica"
+        titulo={nomeIndicador}
+        etiquetas={[
+          ...(filters.recorte && filters.recorte.recorte !== 'total' ? [filters.recorte.label] : []),
+          local,
+          periodo,
+        ]}
+        acoes={<AcoesPagina ficha="basicaV2" tituloFicha="Educação básica" citacao={titulo || `${nomeIndicador}: ${local} (${periodo})`} />}
+      />
+
       {carregando && <Loading />}
 
       {erro && (
-        <Typography sx={{ color: 'error.main', my: 3, textAlign: 'center' }}>
-          {erro}
-        </Typography>
+        <EmptyState erro titulo="Não foi possível carregar os dados" texto="Pode ser uma instabilidade na conexão ou no servidor." onTentarDeNovo={() => window.location.reload()} />
       )}
 
-      {!carregando && !erro && !filters.recorte && (
-        <Typography
-          variant="body1"
-          sx={{
-            textAlign: 'center',
-            fontSize: '18px',
-            fontWeight: 'bold',
-            margin: '40px auto',
-            maxWidth: '460px',
-            color: theme.palette.primary.main,
-          }}
-        >
-          Selecione um indicador e um recorte na barra lateral. Os anos
-          disponíveis se ajustam automaticamente ao recorte escolhido.
-        </Typography>
-      )}
+      {!carregando && !erro && !filters.recorte && (filters.erroCatalogo
+        ? <EmptyState erro titulo="Não foi possível carregar os dados" texto="O catálogo da educação básica não respondeu. Pode ser uma instabilidade no servidor." onTentarDeNovo={() => window.location.reload()} />
+        : <Loading text="Carregando o catálogo de dados…" />)}
 
       {!carregando && !erro && resposta && (
-        <TabelaV2 resposta={resposta} titulo={titulo} />
+        <TabelaV2 resposta={resposta} nomeArquivo={`opepi-${filters.indicador}-${filters.recorte?.recorte || 'total'}-${local}-${periodo}`} />
       )}
 
-      {/* Debug de proveniência: diretórios do dataset (1D/2D) desta consulta */}
-      {!carregando && !erro && resposta?.meta?.fontes?.length > 0 && (
+      {!carregando && !erro && resposta && <DataSourceNote nivel="educacional" chave="basicaV2" />}
+
+      {/* Proveniência (só com ?debug=1): diretórios do dataset desta consulta */}
+      {debug && !carregando && !erro && resposta?.meta?.fontes?.length > 0 && (
         <Box
           sx={{
             marginTop: 2,
@@ -148,61 +179,13 @@ const BasicEducationV2Page = () => {
             overflowX: 'auto',
           }}
         >
-          <Typography
-            component="div"
-            sx={{ fontSize: '10px', fontWeight: 'bold', color: '#aaa', mb: 0.5, letterSpacing: '0.5px' }}
-          >
-            DEBUG · CONJUNTOS DE DADOS DESTA CONSULTA
-          </Typography>
           {resposta.meta.fontes.map((f) => (
-            <Box
-              key={`${f.referencia}|${f.dims}`}
-              component="div"
-              sx={{ whiteSpace: 'nowrap', lineHeight: 1.7 }}
-            >
-              <Box
-                component="span"
-                sx={{
-                  display: 'inline-block',
-                  width: '26px',
-                  fontWeight: 'bold',
-                  color: f.tipo === '2D' ? '#b07a00' : '#4a7a4a',
-                }}
-              >
-                {f.tipo}
-              </Box>
-              {f.diretorio.replace(
-                '{ano}',
-                f.anoMin === f.anoMax ? String(f.anoMin) : `{${f.anoMin}..${f.anoMax}}`,
-              )}
+            <Box key={`${f.referencia}|${f.dims}`} component="div" sx={{ whiteSpace: 'nowrap', lineHeight: 1.7 }}>
+              {f.tipo} {f.diretorio.replace('{ano}', f.anoMin === f.anoMax ? String(f.anoMin) : `{${f.anoMin}..${f.anoMax}}`)}
               {' · '}
               {f.fatos.toLocaleString('pt-BR')} fatos
             </Box>
           ))}
-        </Box>
-      )}
-
-      {/* Ficha técnica */}
-      {!carregando && resposta && (
-        <Box
-          sx={{
-            marginTop: 6,
-            padding: 3,
-            backgroundColor: '#f5f5f5',
-            borderRadius: '8px',
-            border: '1px solid #e0e0e0',
-          }}
-        >
-          <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: '#333' }}>
-            Ficha Técnica
-          </Typography>
-          <Typography variant="body2" sx={{ color: '#666', lineHeight: 1.6 }}>
-            Fonte: Censo Escolar/INEP via API SIMCAQ (simcaq.c3sl.ufpr.br),
-            dados de 2007 a 2024 para os 224 municípios do Piauí. Em 2021 a
-            fonte mudou a metodologia de alguns recortes; séries marcadas como
-            não comparáveis são exibidas separadamente por período
-            metodológico.
-          </Typography>
         </Box>
       )}
     </div>

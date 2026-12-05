@@ -3,6 +3,7 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
+  Navigate,
   useLocation,
 } from "react-router-dom";
 import { ThemeProvider } from '@mui/material/styles';
@@ -83,6 +84,12 @@ const AppWithLayout = () => {
   );
 };
 
+// /dados-educacionais/basica-v2 (endereço antigo) -> /dados-educacionais/basica, mantendo a consulta
+const RedirecionarBasica = () => {
+  const { search } = useLocation();
+  return <Navigate to={`/dados-educacionais/basica${search}`} replace />;
+};
+
 function App() {
   return (
     <ThemeProvider theme={theme}>
@@ -104,16 +111,18 @@ function App() {
 
           {/* Layout da Educação (com Sidebar de Categorias) - Rotas aninhadas */}
           <Route path="/" element={<EducationLayout />}>
-            <Route path="dados-educacionais/basica" element={<BasicEducationPage />} />
+            {/* versão anterior da Educação básica, fora do menu (a atual é a v2, abaixo) */}
+            <Route path="dados-educacionais/basica-v1" element={<BasicEducationPage />} />
             <Route path="dados-educacionais/condicoes-de-oferta" element={<CondicoesOfertaPage />} />
             <Route path="dados-educacionais/superior" element={<HigherEducationPage />} />
             <Route path="dados-educacionais/taxas" element={<RateIndicatorsPage />} />
           </Route>
 
-          {/* Educação Básica v2 (schema educacao_v2) - rota paralela de teste */}
+          {/* Educação básica (schema educacao_v2); /basica-v2 era o endereço de teste */}
           <Route path="/" element={<EducationV2Layout />}>
-            <Route path="dados-educacionais/basica-v2" element={<BasicEducationV2Page />} />
+            <Route path="dados-educacionais/basica" element={<BasicEducationV2Page />} />
           </Route>
+          <Route path="/dados-educacionais/basica-v2" element={<RedirecionarBasica />} />
 
           {/* Layout da Financeiro (com Sidebar de Categorias) - Rotas aninhadas */}
           <Route path="/" element={<FinancialLayout />}>

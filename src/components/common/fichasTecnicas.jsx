@@ -104,6 +104,12 @@ const EDUCACAO = {
     fonte: 'Laboratório de Dados Educacionais (LDE), a partir dos microdados do Censo Escolar da Educação Básica (INEP).',
     periodo: 'Anual.',
   },
+  basicaV2: {
+    oQue: 'Dados da educação básica no Piauí (matrículas, docentes, turmas, escolas, funcionários e auxiliares), com uma dimensão ou o cruzamento de duas (etapa, rede, localidade e outras), para o Piauí, um grupo de municípios ou um município.',
+    calculo: 'Contagens por ano somadas pela API para o local escolhido. Em 2021 a fonte mudou a metodologia de alguns recortes; essas séries aparecem separadas por período metodológico e podem não ser comparáveis entre si.',
+    fonte: 'Censo Escolar da Educação Básica (INEP), via API do SIMCAQ (simcaq.c3sl.ufpr.br).',
+    periodo: 'Anual, de 2007 a 2024 (alguns recortes só em parte do período).',
+  },
   superior: {
     oQue: 'Dados da educação superior no Piauí: instituições, matrículas de graduação, docentes e cursos, com detalhamento por modalidade, rede, organização acadêmica, faixa etária, instituição e município.',
     calculo: 'Contagens por ano, conforme os registros importados.',

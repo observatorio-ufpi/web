@@ -15,6 +15,7 @@ import {
 import { saveAs } from 'file-saver';
 import { carregarXLSX } from '../../../../utils/bibliotecasExportacao';
 import { SEM_DADO } from '../../../../utils/semDado';
+import EmptyState from '../../../common/EmptyState';
 
 const formatar = (n) => Number(n).toLocaleString('pt-BR');
 
@@ -181,7 +182,7 @@ const Tabela2D = ({ dados, labelDim1, labelDim2 }) => {
  * Séries continua/composta chegam em `dados`; séries quebradas chegam em
  * `segmentos` por era e são exibidas SEPARADAMENTE, nunca emendadas.
  */
-const TabelaV2 = ({ resposta, titulo }) => {
+const TabelaV2 = ({ resposta, nomeArquivo }) => {
   if (!resposta) return null;
 
   const { meta } = resposta;
@@ -207,7 +208,7 @@ const TabelaV2 = ({ resposta, titulo }) => {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Dados');
     const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const nome = `v2_${meta.indicador}_${meta.recorte}`.replace(/\W+/g, '_');
+    const nome = (nomeArquivo || `opepi_${meta.indicador}_${meta.recorte}`).replace(/[^\w-]+/g, '_');
     saveAs(new Blob([buffer]), `${nome}.xlsx`);
   };
 
@@ -225,12 +226,9 @@ const TabelaV2 = ({ resposta, titulo }) => {
           flexWrap: 'wrap',
         }}
       >
-        <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-          {titulo}
-        </Typography>
         {temDados && (
-          <Button variant="contained" color="success" onClick={exportarXlsx}>
-            Baixar XLSX
+          <Button variant="outlined" onClick={exportarXlsx} sx={{ textTransform: 'none', fontWeight: 600 }}>
+            Baixar dados (Excel)
           </Button>
         )}
       </Box>
@@ -242,9 +240,7 @@ const TabelaV2 = ({ resposta, titulo }) => {
       )}
 
       {!temDados && (
-        <Typography sx={{ color: 'text.secondary', my: 4 }}>
-          Nenhum dado encontrado para os filtros selecionados.
-        </Typography>
+        <EmptyState titulo="Nenhum dado encontrado" texto="Tente outro recorte, período ou local." />
       )}
 
       {segmentos.map((seg, i) => {

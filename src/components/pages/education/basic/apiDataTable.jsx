@@ -3130,7 +3130,7 @@ const ApiDataTable = ({
     <ThemeProvider theme={theme}>
       <div>
         {/* Cabeçalho padrão (título curto + etiquetas), como nas páginas financeiras */}
-        <TituloConsultaEducacional texto={title} area="Educação básica" />
+        <TituloConsultaEducacional texto={title} area="Educação básica" ficha="basica" />
         {/* Série Histórica - Dados individuais por cidade */}
         {isHistorical &&
           hasTerritorialWithOtherFilters &&
