@@ -12,6 +12,7 @@ import SummaryCards from '../tables/SummaryCards';
 import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 import ResumoEmTexto from './ResumoEmTexto';
 import CartaoMunicipio from './CartaoMunicipio';
+import MunicipiosParecidos, { municipiosParecidos } from './MunicipiosParecidos';
 import { registrarRecente } from '../../../../../../utils/municipiosRecentes';
 import { ANO_FINAL, PERIODOS, PERIODO_PADRAO, SECOES, agruparPorAno, slugTerritorio } from './perfilComum';
 import { Regioes } from '../../../../../../utils/municipios.mapping.jsx';
@@ -256,6 +257,8 @@ const MunicipalityProfilePage = () => {
 
         <ResumoEmTexto nome={municipio.nomeMunicipio} secoes={secoesCarregadas} />
 
+        <MunicipiosParecidos codigo={codigo} />
+
         {SECOES.map((secao) => (
           <div key={secao.titulo} className="mb-6">
             <h2 className="mb-5 border-b border-line pb-2 text-xl font-semibold text-ink print:break-after-avoid">{secao.titulo}</h2>
@@ -267,7 +270,7 @@ const MunicipalityProfilePage = () => {
 
         <div className="mt-4 flex flex-wrap gap-3 print:hidden">
           <Link
-            to={`/comparar?tabela=constitutionalLimitMde&ano=2023&municipios=${codigo}`}
+            to={`/comparar?tabela=constitutionalLimitMde&ano=${ANO_FINAL}&municipios=${[codigo, ...municipiosParecidos(codigo, 3).map((p) => p.codigo)].join(',')}`}
             className="rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             Comparar municípios
