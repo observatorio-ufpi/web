@@ -13,6 +13,7 @@ import {
   intervaloAnos, num, reaisCompacto, formatos, variacaoSerie, fraseVariacao, passoRedondo,
   Cartoes, Legenda, caixaTooltip, PontoMunicipio, rotuloFim, BotaoTexto, TabelaRecolhida, Cabecalho, Exportar,
 } from '../../painel/pecasPainel';
+import { SEM_DADO } from '../../../../../../utils/semDado';
 
 // Painel dos indicadores do Estado (página /indicadores-estaduais), no mesmo
 // formato do painel municipal: frase de resumo, cartões, gráfico, tabela, Excel e PNG.
@@ -63,8 +64,8 @@ const useIpca = (ativo, anos) => {
 
 // ---------------- formato ----------------
 
-const reais = (v) => (typeof v === 'number' ? (v < 0 ? `−${reaisCompacto(-v)}` : reaisCompacto(v)) : '–');
-const reaisExato = (v) => (typeof v === 'number' ? `${v < 0 ? '−' : ''}R$ ${num(Math.abs(v), 2)}` : '–');
+const reais = (v) => (typeof v === 'number' ? (v < 0 ? `−${reaisCompacto(-v)}` : reaisCompacto(v)) : SEM_DADO);
+const reaisExato = (v) => (typeof v === 'number' ? `${v < 0 ? '−' : ''}R$ ${num(Math.abs(v), 2)}` : SEM_DADO);
 const formatoEstado = (unidade, corrigido) => {
   const f = formatos(unidade);
   if (unidade !== 'reais') return f;
@@ -230,7 +231,7 @@ const PainelSerieEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, cha
   const cabTabela = ['Ano', 'Valor', ...(temMinimo ? ['Mínimo legal', 'Cumpriu?'] : [])];
   const linhasTabela = pontos.map((p) => [
     p.ano, { t: fmt.exato(p.valor), v: p.valor },
-    ...(temMinimo ? [typeof p.minimo === 'number' ? `${p.minimo}%` : '–', typeof p.minimo === 'number' ? (p.valor >= p.minimo ? '✓ cumpriu' : '✗ abaixo') : '–'] : []),
+    ...(temMinimo ? [typeof p.minimo === 'number' ? `${p.minimo}%` : SEM_DADO, typeof p.minimo === 'number' ? (p.valor >= p.minimo ? '✓ cumpriu' : '✗ abaixo') : SEM_DADO] : []),
   ]);
   const planilhas = [{
     nome: 'Série',

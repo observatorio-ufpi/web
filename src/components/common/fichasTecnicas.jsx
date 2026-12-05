@@ -13,7 +13,7 @@ const PERIODO_RREO =
 const VALORES_RREO =
   'Valores nominais em reais, como declarados pelo município. O botão "Correção monetária" atualiza os valores pelo IPCA para comparar anos diferentes.';
 const LAYOUT_RREO =
-  'O formato do RREO mudou ao longo dos anos (principalmente em 2021 e 2023). Algumas linhas não existem em todos os períodos — nesses casos a tabela mostra "–".';
+  'O formato do RREO mudou ao longo dos anos (principalmente em 2021 e 2023). Algumas linhas não existem em todos os períodos — nesses casos a tabela mostra "…" (não informado). Valor zero aparece como 0,00.';
 
 const MUNICIPAIS = {
   ownRevenues: {

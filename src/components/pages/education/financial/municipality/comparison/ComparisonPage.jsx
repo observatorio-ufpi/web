@@ -17,6 +17,7 @@ import { formatarMoedaCompacta } from '../tables/SummaryCards';
 import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 import { ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 import { lerMunicipioAtual } from '../../../../../../utils/municipioAtual';
+import { SEM_DADO } from '../../../../../../utils/semDado';
 
 // Comparação de 2 a 4 municípios num mesmo ano, para um tipo de dado.
 // Uma única consulta traz todos os municípios do ano (a mesma usada nos cards);
@@ -30,7 +31,7 @@ const TABELAS = tableOptions.filter((t) => TABLE_MAPPINGS[t.value]?.resumo);
 
 const ehPercentual = (coluna) => coluna.includes('%');
 const formatar = (v, coluna) => {
-  if (typeof v !== 'number') return '–';
+  if (typeof v !== 'number') return SEM_DADO;
   const n = v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return ehPercentual(coluna) ? `${n}%` : n;
 };

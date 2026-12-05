@@ -29,6 +29,7 @@ import MenuExportar from '../../../../common/MenuExportar';
 import CartoesTabela, { AlternarVisao, useVisaoCelular } from '../../../../common/CartoesTabela.jsx';
 import { carregarLogo, topoConteudoPdf, finalizarPdfComLogo } from "../../../../../utils/logoExportacao.js";
 import { carregarExcelJS, carregarJsPDF } from '../../../../../utils/bibliotecasExportacao';
+import { SEM_DADO, ehSemDado } from '../../../../../utils/semDado';
 // Mesmo visual da tabela municipal (RevenueTable): cabeçalho areia compacto,
 // números alinhados pelas casas decimais, coluna de total destacada
 const isColunaTotal = (type) => /total/i.test(type);
@@ -393,7 +394,7 @@ const StateRevenueTable = ({ csvData, tableName, startYear, endYear, enableMonet
               maximumFractionDigits: 2,
             });
           } else {
-            return value || "-";
+            return ehSemDado(value) ? SEM_DADO : value;
           }
         }),
       ];
@@ -607,7 +608,7 @@ const StateRevenueTable = ({ csvData, tableName, startYear, endYear, enableMonet
                         <CenteredTableCell key={idx} align="right">
                           {typeof value === 'number' 
                             ? `${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${type.includes('%') ? '%' : ''}`
-                            : value || '-'}
+                            : (ehSemDado(value) ? SEM_DADO : value)}
                         </CenteredTableCell>
                       );
                     })}

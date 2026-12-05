@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { cores } from '../../../../../theme/tokens';
 import { carregarExcelJS, carregarHtml2canvas } from '../../../../../utils/bibliotecasExportacao';
 import TextoGlossario from '../../../../common/TextoGlossario';
+import { SEM_DADO, ehSemDado } from '../../../../../utils/semDado';
 
 // Peças compartilhadas pelos painéis de indicadores (municipais e estaduais):
 // formato dos números por unidade, cartões, legenda, tabela ordenável,
@@ -34,8 +35,8 @@ export const reaisCompacto = (v) => {
 export const formatos = (unidade) => {
   if (unidade === 'reais') {
     return {
-      valor: (v) => (typeof v === 'number' ? reaisCompacto(v) : '–'),
-      exato: (v) => (typeof v === 'number' ? `R$ ${num(v, 2)}` : '–'),
+      valor: (v) => (typeof v === 'number' ? reaisCompacto(v) : SEM_DADO),
+      exato: (v) => (typeof v === 'number' ? `R$ ${num(v, 2)}` : SEM_DADO),
       // eixo curto para caber sem quebrar: "750 mi", "1,0 bi"
       eixo: (v) => {
         const a = Math.abs(v);
@@ -52,8 +53,8 @@ export const formatos = (unidade) => {
   }
   if (unidade === 'razao') {
     return {
-      valor: (v) => (typeof v === 'number' ? `R$ ${num(v, 2)}` : '–'),
-      exato: (v) => (typeof v === 'number' ? `R$ ${num(v, 2)}` : '–'),
+      valor: (v) => (typeof v === 'number' ? `R$ ${num(v, 2)}` : SEM_DADO),
+      exato: (v) => (typeof v === 'number' ? `R$ ${num(v, 2)}` : SEM_DADO),
       eixo: (v) => `R$ ${num(v, 0)}`,
       diferenca: (d) => `${d >= 0 ? '+' : '−'}R$ ${num(Math.abs(d), 2)}`,
       variacao: (de, ate) => `${ate >= de ? 'subiu' : 'caiu'} R$ ${num(Math.abs(ate - de), 2)}`,
@@ -61,8 +62,8 @@ export const formatos = (unidade) => {
     };
   }
   return {
-    valor: (v) => (typeof v === 'number' ? `${num(v, 1)}%` : '–'),
-    exato: (v) => (typeof v === 'number' ? `${num(v, 2)}%` : '–'),
+    valor: (v) => (typeof v === 'number' ? `${num(v, 1)}%` : SEM_DADO),
+    exato: (v) => (typeof v === 'number' ? `${num(v, 2)}%` : SEM_DADO),
     eixo: (v) => `${num(v, 0)}%`,
     diferenca: (d) => `${d >= 0 ? '+' : '−'}${num(Math.abs(d), 1)} p.p.`,
     variacao: (de, ate) => {
@@ -148,8 +149,8 @@ export const valorCelula = (c) => {
   return Number.isFinite(n) ? n : s;
 };
 export const comparar = (a, b) => {
-  const ia = a == null || a === '' || a === '–';
-  const ib = b == null || b === '' || b === '–';
+  const ia = ehSemDado(a);
+  const ib = ehSemDado(b);
   if (ia || ib) return ia - ib;
   return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'pt-BR');
 };
@@ -161,7 +162,7 @@ export const TabelaOrdenavel = ({ cabecalho, linhas, destacar, alturaMax, ordemI
     l.sort((a, b) => {
       const va = valorCelula(a.celulas[ordem.col]);
       const vb = valorCelula(b.celulas[ordem.col]);
-      const vazio = va == null || vb == null || va === '–' || vb === '–';
+      const vazio = ehSemDado(va) || ehSemDado(vb);
       const r = comparar(va, vb);
       return ordem.desc && !vazio ? -r : r;
     });

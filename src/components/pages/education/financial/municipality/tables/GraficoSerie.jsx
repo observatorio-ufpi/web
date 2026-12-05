@@ -3,6 +3,7 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianG
 import { cores } from '../../../../../../theme/tokens';
 import { formatarMoedaCompacta } from './SummaryCards';
 import { MUDANCAS_RREO } from '../../../../../../utils/mudancasRREO';
+import { SEM_DADO } from '../../../../../../utils/semDado';
 
 // Gráfico de linhas da tabela de um município (anos nas linhas da tabela).
 // Carregado só quando a pessoa escolhe "Gráfico" (React.lazy no RevenueTable),
@@ -71,7 +72,7 @@ const GraficoSerie = ({ rows, types, dados, colunaInicial, notaValores }) => {
             <XAxis dataKey="ano" tick={{ fontSize: 12, fill: cores.textoSuave }} tickLine={false} axisLine={{ stroke: cores.linhaForte }} />
             <YAxis tickFormatter={(v) => fmtEixo(v, pct)} tick={{ fontSize: 12, fill: cores.textoSuave }} tickLine={false} axisLine={false} width={72} />
             <Tooltip
-              formatter={(v, nome) => [v === null ? '–' : fmtValor(v, pct), nome]}
+              formatter={(v, nome) => [v === null ? SEM_DADO : fmtValor(v, pct), nome]}
               labelFormatter={(ano) => `Ano ${ano}`}
               contentStyle={{ borderRadius: 10, borderColor: cores.linha, fontSize: 13 }}
             />

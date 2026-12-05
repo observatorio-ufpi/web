@@ -40,6 +40,7 @@ import ComoCitarButton from "../../../../../common/ComoCitarButton.jsx";
 import SkeletonTabela from '../../../../../common/SkeletonTabela';
 import { repetirUltimaConsulta } from '../../../../../../utils/repetirConsulta';
 import { carregarJSZip } from '../../../../../../utils/bibliotecasExportacao';
+import { SEM_DADO } from '../../../../../../utils/semDado';
 
 // Opções para os selects
 function RevenueTableContainer() {
@@ -516,7 +517,7 @@ function RevenueTableContainer() {
               typeToRowToValue[type] &&
               typeToRowToValue[type][row] !== undefined
                 ? typeToRowToValue[type][row]
-                : "-"
+                : SEM_DADO
             ),
           ]),
           source: fonte,
@@ -556,7 +557,7 @@ function RevenueTableContainer() {
               typeToRowToValue[type] &&
               typeToRowToValue[type][row] !== undefined
                 ? typeToRowToValue[type][row]
-                : "-"
+                : SEM_DADO
             ),
           ]),
           source: fonte,
@@ -590,7 +591,7 @@ function RevenueTableContainer() {
           ...types.map((type) =>
             typeToRowToValue[type] && typeToRowToValue[type][row] !== undefined
               ? typeToRowToValue[type][row]
-              : "-"
+              : SEM_DADO
           ),
         ]),
         source: fonte,
@@ -674,7 +675,7 @@ function RevenueTableContainer() {
             ...types.map((type) =>
               typeToRowToValue[type] && typeToRowToValue[type][row] !== undefined
                 ? typeToRowToValue[type][row]
-                : "-"
+                : SEM_DADO
             ),
           ]);
         });
@@ -698,7 +699,7 @@ function RevenueTableContainer() {
             ...types.map((type) =>
               typeToRowToValue[type] && typeToRowToValue[type][row] !== undefined
                 ? typeToRowToValue[type][row]
-                : "-"
+                : SEM_DADO
             ),
           ]);
         });
@@ -714,7 +715,7 @@ function RevenueTableContainer() {
           ...types.map((type) =>
             typeToRowToValue[type] && typeToRowToValue[type][row] !== undefined
               ? typeToRowToValue[type][row]
-              : "-"
+              : SEM_DADO
           ),
         ]);
       });

@@ -13,6 +13,7 @@ import {
   TabelaOrdenavel, TabelaRecolhida, Cabecalho, Exportar,
 } from '../../painel/pecasPainel';
 import { Loading } from '../../../../../ui';
+import { SEM_DADO } from '../../../../../../utils/semDado';
 
 const MapaIndicador = lazy(() => import('../ranking/MapaIndicador'));
 
@@ -150,7 +151,7 @@ const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filt
           { t: nomeDe(c), v: nomeDe(c) },
           { t: `${lugar}º`, v: lugar },
           { t: fmt.exato(v), v },
-          { t: typeof med === 'number' ? fmt.diferenca(v - med) : '–', v: typeof med === 'number' ? v - med : null },
+          { t: typeof med === 'number' ? fmt.diferenca(v - med) : SEM_DADO, v: typeof med === 'number' ? v - med : null },
           ...(typeof min === 'number' ? [{ t: v >= min ? '✓ cumpriu' : '✗ abaixo', v: v >= min ? 1 : 0 }] : []),
         ],
       })),
@@ -450,8 +451,8 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
     ...colunas.map(([, k]) => ({ t: fmt.exato(p[k]), v: p[k] })),
     `${fmt.valor(p.p25)} a ${fmt.valor(p.p75)}`,
     ...(temMinimo ? [
-      typeof p.minimo === 'number' ? `${p.minimo}%` : '–',
-      cod ? (typeof p.municipio === 'number' && typeof p.minimo === 'number' ? (p.municipio >= p.minimo ? '✓ cumpriu' : '✗ abaixo') : '–') : `${p.abaixo} de ${p.n}`,
+      typeof p.minimo === 'number' ? `${p.minimo}%` : SEM_DADO,
+      cod ? (typeof p.municipio === 'number' && typeof p.minimo === 'number' ? (p.municipio >= p.minimo ? '✓ cumpriu' : '✗ abaixo') : SEM_DADO) : `${p.abaixo} de ${p.n}`,
     ] : []),
   ]);
   const anosLista = pontos.map((p) => p.ano);
@@ -605,7 +606,7 @@ const PainelComposicao = ({ cfg, indicador, dados, cod, filtros, ano0, ano1 }) =
 
   const temResto = pilha.some((l) => l.resto);
   const cabTabela = ['Ano', ...Object.values(PARTES_COMPOSICAO).map((p) => p.rotulo), ...(temResto ? ['Não detalhado'] : [])];
-  const linhasTabela = pilha.map((l) => [l.ano, ...Object.keys(PARTES_COMPOSICAO).map((k) => `${num(l.partes[k], 2)}%`), ...(temResto ? [l.resto ? `${num(l.resto, 2)}%` : '–'] : [])]);
+  const linhasTabela = pilha.map((l) => [l.ano, ...Object.keys(PARTES_COMPOSICAO).map((k) => `${num(l.partes[k], 2)}%`), ...(temResto ? [l.resto ? `${num(l.resto, 2)}%` : '0,00%'] : [])]);
   const legendaPilha = [...GRUPOS_COMPOSICAO].reverse().map((g) => ({ tipo: 'quadrado', cor: g.cor, rotulo: g.chave === 'demais' ? 'Demais transferências (ITR, IPI, IOF-Ouro, desoneração e outras)' : g.rotulo }));
   const topoBarras = Math.max(10, Math.ceil(Math.max(...barras.map((b) => Math.max(b.destaque ?? 0, b.piaui ?? 0))) / 10) * 10);
   const planilhas = [

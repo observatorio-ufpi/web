@@ -14,6 +14,7 @@ import {
 } from '@mui/material';
 import { saveAs } from 'file-saver';
 import { carregarXLSX } from '../../../../utils/bibliotecasExportacao';
+import { SEM_DADO } from '../../../../utils/semDado';
 
 const formatar = (n) => Number(n).toLocaleString('pt-BR');
 
@@ -119,7 +120,7 @@ const Tabela1D = ({ dados, labelDimensao }) => {
                 <CelulaNumero key={ano}>
                   {linha.porAno[ano] !== undefined
                     ? formatar(linha.porAno[ano])
-                    : '—'}
+                    : SEM_DADO}
                 </CelulaNumero>
               ))}
             </TableRow>
@@ -160,7 +161,7 @@ const Tabela2D = ({ dados, labelDim1, labelDim2 }) => {
                       <CelulaNumero key={c}>
                         {linha.porColuna[c] !== undefined
                           ? formatar(linha.porColuna[c])
-                          : '—'}
+                          : SEM_DADO}
                       </CelulaNumero>
                     ))}
                     <CelulaNumero destaque>{formatar(linha.total)}</CelulaNumero>

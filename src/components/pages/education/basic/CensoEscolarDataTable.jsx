@@ -23,6 +23,7 @@ import { Select } from '../../../ui';
 import { columnNameMap } from '../../../../utils/columnNameMap';
 import EmptyState from '../../../common/EmptyState';
 import TituloConsultaEducacional from '../../../common/TituloConsultaEducacional';
+import { SEM_DADO } from '../../../../utils/semDado';
 
 const BoldTableCell = styled(TableCell)(() => ({
   fontWeight: 'bold',
@@ -59,23 +60,23 @@ const localizacaoMap = {
 const formatBinary = (value) => {
   if (value === 1 || value === '1') return 'Sim';
   if (value === 0 || value === '0') return 'Não';
-  return '-';
+  return SEM_DADO;
 };
 
 const renderCellValue = (row, key) => {
   const value = row[key];
 
   if (key === 'TP_DEPENDENCIA') {
-    return dependenciaAdminMap[value] || '-';
+    return dependenciaAdminMap[value] || SEM_DADO;
   }
   if (key === 'TP_LOCALIZACAO') {
-    return localizacaoMap[value] || '-';
+    return localizacaoMap[value] || SEM_DADO;
   }
 
   // Binary / coded fields
   if (isBinary(key)) return formatBinary(value);
 
-  if (value === null || value === undefined) return '-';
+  if (value === null || value === undefined) return SEM_DADO;
 
   // If it's an object, try common display properties
   if (typeof value === 'object') {
@@ -86,7 +87,7 @@ const renderCellValue = (row, key) => {
     try {
       return JSON.stringify(value);
     } catch (e) {
-      return '-';
+      return SEM_DADO;
     }
   }
 
