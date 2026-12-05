@@ -72,8 +72,8 @@ const OUTRAS = {
     calculo: 'Cada indicador é uma razão entre rubricas do RREO (ex.: participação do Fundeb = receitas do Fundeb ÷ receita resultante de impostos × 100). Divisões por zero retornam 0.',
   },
   indicadoresEstaduais: {
-    oQue: 'Gráficos da evolução das finanças da educação do Estado do Piauí, agrupados como os indicadores municipais: finanças públicas, capacidade de financiamento, recursos do Fundeb e controle da aplicação.',
-    calculo: 'Calculados a partir das tabelas estaduais, com as mesmas regras das tabelas.',
+    oQue: 'Evolução das finanças da educação do Estado do Piauí, agrupada pela pergunta que cada indicador responde: de onde vem o dinheiro, quanto o Estado tem para a educação, como o Fundeb pesa nas contas, se o Estado cumpre os mínimos legais e em que a educação gasta.',
+    calculo: 'Calculados a partir das tabelas estaduais, com as mesmas regras das tabelas. A participação dos impostos próprios é o total dos impostos próprios dividido pela soma desse total com as transferências constitucionais. Na RPEB, a primeira parte já desconta o que o Estado destina ao Fundeb. Os valores em reais são nominais; a opção "Corrigir pela inflação" os atualiza pelo IPCA (Banco Central) a partir de 31 de dezembro de cada ano.',
   },
 };
 

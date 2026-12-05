@@ -18,9 +18,10 @@ const FinancialCategorySidebar = () => {
   // Se a página abriu por um link com filtros (/municipios?tabela=...), a sidebar
   // já mostra esses filtros preenchidos — quem aplica a consulta é o RevenueTableContainer.
   // Em /indicadores vale o mesmo: o endereço guarda a consulta (ChartContainer).
+  // Em /indicadores-estaduais o endereço guarda só o período (StateIndicatorsContainer).
   const paginaMunicipal = ['/municipios', '/indicadores'].includes(location.pathname);
   const [filtrosDaUrl] = useState(() =>
-    paginaMunicipal ? lerFiltrosMunicipaisDaUrl(location.search) : null
+    paginaMunicipal || location.pathname === '/indicadores-estaduais' ? lerFiltrosMunicipaisDaUrl(location.search) : null
   );
 
   // Estados para os filtros. Sem filtros no endereço, propõe o último município
@@ -222,7 +223,7 @@ const FinancialCategorySidebar = () => {
               selectedTableType={selectedTableType}
               showStateTableTypeFilter={currentCategory === 'estado'}
               selectedStateTableType={selectedStateTableType}
-              showStateIndicatorTypeFilter={currentCategory === 'indicadores-estaduais'}
+              showStateIndicatorTypeFilter={false /* o indicador estadual também é escolhido no catálogo da página */}
               selectedStateIndicatorType={selectedStateIndicatorType}
               selectedStateSubIndicatorType={selectedStateSubIndicatorType}
               showMunicipalIndicatorTypeFilter={false /* o indicador é escolhido no catálogo da página */}
