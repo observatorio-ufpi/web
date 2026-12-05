@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import EmptyState from '../../../../../common/EmptyState';
 import DataSourceNote from '../../../../../common/DataSourceNote';
-import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 import { useTituloDinamico } from '../../../../../common/TituloDaPagina';
 import { fetchData } from '../../../../../../services/apiService.jsx';
 import { municipios, Regioes } from '../../../../../../utils/municipios.mapping.jsx';
 import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import SummaryCards from '../tables/SummaryCards';
 import { ANO_FINAL, PERIODOS, PERIODO_PADRAO, SECOES, agruparPorAno, chaveTerritorio, slugTerritorio } from './perfilComum';
+import AcoesPagina from '../../../../../common/AcoesPagina';
 
 // Perfil do território de desenvolvimento: as mesmas seções do perfil do município,
 // somando os municípios do território. Percentuais não se somam: para eles a página
@@ -325,7 +325,9 @@ const TerritoryProfilePage = () => {
                   ))}
               </select>
             </label>
-            <BotaoCopiarLink sx={{ alignSelf: 'center' }} />
+            <div className="flex flex-wrap items-center justify-center gap-1">
+              <AcoesPagina ficha="perfilTerritorio" tituloFicha="Perfil do território" citacao={`Perfil financeiro da educação do território ${nome}`} />
+            </div>
           </div>
         </header>
 

@@ -77,6 +77,26 @@ const OUTRAS = {
   },
 };
 
+// Páginas que juntam várias tabelas (comparação, ranking, perfis)
+Object.assign(OUTRAS, {
+  comparar: {
+    oQue: 'Os mesmos dados das tabelas municipais, lado a lado para até 4 municípios num ano, com a diferença entre eles.',
+    calculo: 'Valores e percentuais iguais aos das tabelas de origem; nada é recalculado na comparação.',
+  },
+  ranking: {
+    oQue: 'Os municípios em ordem por um dado das tabelas municipais num ano, em lista ou no mapa, com filtro por território e faixa de população.',
+    calculo: 'Ordenação do maior para o menor valor. Em reais, há a opção por habitante (valor ÷ população do mapeamento de municípios do OPEPI). No mapa, cada cor reúne cerca de 1/5 dos municípios; quando o dado tem lado (valores negativos e positivos), terracota é abaixo de zero e azul-petróleo acima.',
+  },
+  perfilMunicipio: {
+    oQue: 'Os principais números de todas as tabelas financeiras de um município numa página só, com resumo em texto, municípios parecidos para comparar e cartão para compartilhar.',
+    calculo: 'Os cartões usam os mesmos valores das tabelas. "Municípios parecidos" são os da mesma faixa de população com tamanho mais próximo; os do mesmo território vêm primeiro.',
+  },
+  perfilTerritorio: {
+    oQue: 'Os números financeiros de um território de desenvolvimento: soma dos municípios que o compõem e comparação entre eles.',
+    calculo: 'Valores em reais somados entre os municípios do território; percentuais mostrados município a município (não se soma percentual).',
+  },
+});
+
 const EDUCACAO = {
   basica: {
     oQue: 'Dados da educação básica no Piauí: matrículas, escolas, turmas, professores, pessoal auxiliar e funcionários, com detalhamento por etapa, localidade, rede e município.',
@@ -142,5 +162,8 @@ export const ConteudoFicha = ({ chave }) => {
   }
   return null;
 };
+
+// Fonte de uma categoria educacional, para o rodapé das páginas (DataSourceNote)
+export const fonteEducacional = (chave) => EDUCACAO[chave]?.fonte || null;
 
 export const temFicha = (chave) => Boolean(MUNICIPAIS[chave] || OUTRAS[chave] || EDUCACAO[chave]);

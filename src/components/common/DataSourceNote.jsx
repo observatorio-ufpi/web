@@ -1,6 +1,7 @@
 import React from 'react';
 import { Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
+import { fonteEducacional } from './fichasTecnicas';
 
 // Rodapé "Fonte" das tabelas financeiras, com link pra quem quiser conferir
 // o número no documento original do SIOPE.
@@ -9,7 +10,8 @@ const LINKS_SIOPE = {
   estadual: 'https://www.fnde.gov.br/siope/relatoriosEstaduais.jsp',
 };
 
-const DataSourceNote = ({ nivel = 'municipal', semAtalhoSiope = false }) => (
+// nivel: 'municipal' | 'estadual' (RREO) ou 'educacional' (Censo/LDE, com a chave da categoria)
+const DataSourceNote = ({ nivel = 'municipal', semAtalhoSiope = false, chave = 'basica' }) => (
   <div style={{ marginTop: '8px' }}>
     <Typography
       variant="caption"
@@ -23,7 +25,9 @@ const DataSourceNote = ({ nivel = 'municipal', semAtalhoSiope = false }) => (
         margin: 0,
       }}
     >
-      Fonte: RREO (Anexo 8 – MDE, 6º bimestre) disponível em SIOPE/FNDE. Elaboração: OPEPI/UFPI.
+      {nivel === 'educacional'
+        ? `Fonte: ${fonteEducacional(chave) || 'Laboratório de Dados Educacionais (LDE), a partir dos microdados do INEP.'} Elaboração: OPEPI/UFPI.`
+        : 'Fonte: RREO (Anexo 8 – MDE, 6º bimestre) disponível em SIOPE/FNDE. Elaboração: OPEPI/UFPI.'}
     </Typography>
     <Typography
       variant="caption"
@@ -37,7 +41,7 @@ const DataSourceNote = ({ nivel = 'municipal', semAtalhoSiope = false }) => (
         margin: '4px 0 0',
       }}
     >
-      {!semAtalhoSiope && (
+      {!semAtalhoSiope && nivel !== 'educacional' && (
         <>
           <a
             href={LINKS_SIOPE[nivel]}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Select } from '../../../../../ui';
 import PageHeader from '../../../../../common/PageHeader';
@@ -11,9 +11,11 @@ import { municipios, Regioes, FaixaPopulacional } from '../../../../../../utils/
 import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import { formatarMoedaCompacta } from '../tables/SummaryCards';
 import MapaIndicador from './MapaIndicador';
+import { Exportar } from '../../painel/pecasPainel';
+import { lerMunicipioAtual } from '../../../../../../utils/municipioAtual';
 import { FaListOl, FaMapMarkedAlt } from 'react-icons/fa';
-import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 import { ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
+import AcoesPagina from '../../../../../common/AcoesPagina';
 
 // Ranking (lista ou mapa): os municípios com os maiores e os menores valores de um dado num ano,
 // com filtro por território e faixa populacional. Valores em reais podem ser vistos
@@ -154,6 +156,16 @@ const RankingPage = () => {
   const menores = ranking.slice(Math.max(TAMANHO, ranking.length - TAMANHO)).reverse();
   const formatar = (v) => (percentual ? `${fmtNum(v, 1)}%` : usarPorHab ? `R$ ${fmtNum(v)}` : formatarMoedaCompacta(v));
 
+  // município lembrado das outras seções: aparece destacado com a posição dele
+  const lembrado = lerMunicipioAtual();
+  const itemLembrado = lembrado ? ranking.find((it) => it.codigo === lembrado) : null;
+  const alvoExportar = useRef(null);
+  const planilhas = [{
+    nome: 'Ranking',
+    cabecalho: ['Posição', 'Código IBGE', 'Município', 'Território', `${coluna}${usarPorHab ? ' por habitante (R$)' : percentual ? ' (%)' : ' (R$)'}`],
+    linhas: ranking.map((it) => [it.posicao, it.codigo, it.nome, municipios[it.codigo]?.territorioDesenvolvimento || '', it.valor]),
+  }];
+
   const colunasOpcoes = Object.keys(config.map).map((c) => ({ value: c, label: c }));
   const recorte = [territorio && `Território ${territorio}`, faixa].filter(Boolean);
 
@@ -163,7 +175,7 @@ const RankingPage = () => {
         caminho="Dados financeiros  ›  Ranking"
         titulo="Ranking dos dados financeiros dos municípios"
         etiquetas={[coluna + (usarPorHab ? ' por habitante' : ''), String(ano), ...(recorte.length ? recorte : ['Todo o Piauí'])]}
-        acoes={<BotaoCopiarLink />}
+        acoes={<AcoesPagina ficha="ranking" tituloFicha="Ranking" citacao={`Ranking dos municípios: ${coluna}${usarPorHab ? ' por habitante' : ''} (${ano})`} />}
       />
 
       <div className="mb-6 grid gap-3 rounded-[14px] border border-line bg-white p-4 md:grid-cols-3">
@@ -230,6 +242,12 @@ const RankingPage = () => {
               </button>
             ))}
           </div>
+          {itemLembrado && (
+            <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] border border-line bg-areia/60 px-4 py-3 text-sm text-texto">
+              <span><strong className="text-ink">{itemLembrado.nome}</strong> está em <strong className="text-ink">{itemLembrado.posicao}º de {ranking.length}</strong>, com {formatar(itemLembrado.valor)}.</span>
+              <Link to={`/municipio/${itemLembrado.codigo}`} className="font-semibold text-brand hover:text-brand-dark">Ver perfil →</Link>
+            </p>
+          )}
           <p className="mb-4 text-sm text-muted">
             {ranking.length} municípios com dado em {ano}
             {mediana !== null && (
@@ -241,10 +259,10 @@ const RankingPage = () => {
           </p>
           {mapa ? (
             <div className="mb-6">
-              <MapaIndicador ranking={ranking} noRecorte={noRecorte} formatar={formatar} />
+              <MapaIndicador ranking={ranking} noRecorte={noRecorte} formatar={formatar} fixadoInicial={itemLembrado?.codigo} />
             </div>
           ) : (
-          <div className="mb-6 grid gap-4 lg:grid-cols-2">
+          <div ref={alvoExportar} className="mb-6 grid gap-4 lg:grid-cols-2">
             <ListaRanking titulo={`${Math.min(TAMANHO, ranking.length)} maiores`} itens={maiores} maximo={maximo} formatar={formatar} mediana={mediana} />
             {menores.length > 0 && <ListaRanking titulo={`${menores.length} menores`} itens={menores} maximo={maximo} formatar={formatar} mediana={mediana} />}
           </div>
@@ -253,6 +271,9 @@ const RankingPage = () => {
             <p className="mb-2 text-xs text-muted">Por habitante: valor do ano dividido pela população mais recente do município (não a do ano escolhido).</p>
           )}
           <p className="mb-2 text-xs text-muted">Valores nominais, como declarados no RREO. Municípios sem dado no ano não entram no ranking.</p>
+          <div className="mb-4">
+            <Exportar nomeArquivo={`opepi-ranking-${tabela}-${ano}`} planilhas={planilhas} alvo={alvoExportar} />
+          </div>
         </>
       )}
       <DataSourceNote nivel="municipal" />

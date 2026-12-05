@@ -2,9 +2,8 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef } from '
 import { useLocation, useNavigate } from 'react-router-dom';
 import "../../../../../../App.css";
 import { Loading } from "../../../../../ui";
-import TechnicalSheetButton from "../../../../../common/TechnicalSheetButton.jsx";
-import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
-import { ConteudoFicha } from '../../../../../common/fichasTecnicas';
+import AcoesPagina from '../../../../../common/AcoesPagina';
+import DataSourceNote from '../../../../../common/DataSourceNote';
 import { INDICADORES_ESTADO, PERGUNTAS_ESTADO, INDICADOR_ESTADO_PADRAO, ehIndicadorEstadoValido } from '../../../../../../utils/indicadoresEstaduais';
 import { ANO_INICIAL_RREO, ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 
@@ -109,10 +108,7 @@ function StateIndicatorsContainer() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <BotaoCopiarLink />
-            <TechnicalSheetButton dialogTitle="Ficha técnica — Indicadores do Estado">
-              <ConteudoFicha chave="indicadoresEstaduais" />
-            </TechnicalSheetButton>
+            <AcoesPagina ficha="indicadoresEstaduais" tituloFicha="Indicadores do Estado" citacao={`${INDICADORES_ESTADO[indicador].titulo}: Piauí (${anoInicial}–${anoFinal})`} />
           </div>
         </div>
 
@@ -128,6 +124,7 @@ function StateIndicatorsContainer() {
             onIpca={(ativo) => irPara({ ipca: ativo }, { substituir: true })}
           />
         </Suspense>
+        <DataSourceNote nivel="estadual" />
       </div>
     </div>
   );

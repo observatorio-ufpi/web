@@ -9,13 +9,13 @@ import { fetchData } from '../../../../../../services/apiService.jsx';
 import { municipios } from '../../../../../../utils/municipios.mapping.jsx';
 import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import SummaryCards from '../tables/SummaryCards';
-import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 import ResumoEmTexto from './ResumoEmTexto';
 import CartaoMunicipio from './CartaoMunicipio';
 import MunicipiosParecidos, { municipiosParecidos } from './MunicipiosParecidos';
 import { registrarRecente } from '../../../../../../utils/municipiosRecentes';
 import { ANO_FINAL, PERIODOS, PERIODO_PADRAO, SECOES, agruparPorAno, slugTerritorio } from './perfilComum';
 import { Regioes } from '../../../../../../utils/municipios.mapping.jsx';
+import AcoesPagina from '../../../../../common/AcoesPagina';
 
 // Perfil do município: os principais números de todas as tabelas financeiras numa
 // página só, reaproveitando os cards de resumo de cada tabela. Para quem não é da
@@ -231,7 +231,9 @@ const MunicipalityProfilePage = () => {
               <FaPrint aria-hidden="true" className="text-brand" />
               Imprimir ou salvar em PDF
             </button>
-            <BotaoCopiarLink sx={{ alignSelf: 'center' }} />
+            <div className="flex flex-wrap items-center justify-center gap-1">
+              <AcoesPagina ficha="perfilMunicipio" tituloFicha="Perfil do município" citacao={`Perfil financeiro da educação de ${municipio.nomeMunicipio}`} />
+            </div>
           </div>
         </header>
 

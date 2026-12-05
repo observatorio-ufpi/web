@@ -50,11 +50,11 @@ const cortesIguais = (valores, partes) => {
 // valoresEscala (opcional): valores de todos os anos, para as faixas não mudarem quando o ano muda
 // (linha do tempo). Passar o mouse num município acende os do mesmo território.
 // compacto: só o mapa e uma legenda curta embaixo (página-história)
-const MapaIndicador = ({ ranking, noRecorte, formatar, divergente, valoresEscala, rodape = null, compacto = false }) => {
+const MapaIndicador = ({ ranking, noRecorte, formatar, divergente, valoresEscala, rodape = null, compacto = false, fixadoInicial = null }) => {
   const [poligonos, setPoligonos] = useState(null);
   const [erro, setErro] = useState(false);
   // fixado: último município clicado (fica no painel); sobre: o que está sob o mouse agora
-  const [fixado, setFixado] = useState(null);
+  const [fixado, setFixado] = useState(fixadoInicial);
   const [sobre, setSobre] = useState(null);
   const foco = sobre || fixado;
   const navigate = useNavigate();

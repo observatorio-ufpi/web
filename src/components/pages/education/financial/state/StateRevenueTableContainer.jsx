@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { stateTableNames } from '../../../../../services/csvService.jsx';
 import StateRevenueTable from './StateRevenueTable.jsx';
 import StateFilters from './StateFilters.jsx';
@@ -11,15 +12,37 @@ import { Loading } from "../../../../ui";
 import EmptyState from '../../../../common/EmptyState';
 import { RESUMO_ESTADO } from './stateSummaryConfig';
 import PageHeader, { periodoEtiqueta } from '../../../../common/PageHeader';
-import ComoCitarButton from '../../../../common/ComoCitarButton';
 import SkeletonTabela from '../../../../common/SkeletonTabela';
 import { repetirUltimaConsulta } from '../../../../../utils/repetirConsulta';
+import AcoesPagina from '../../../../common/AcoesPagina';
+
+// O endereço guarda a consulta (/estado?tabela=tabela7&anoInicial=2015&anoFinal=2025):
+// o link copiado reproduz a tela, o "voltar" funciona e a página abre já com a
+// Tabela 1 de 2007 a 2025 quando não há nada no endereço.
+const ANO_MIN_ESTADO = 2007;
+const ANO_MAX_ESTADO = 2025;
+const lerAnoEstado = (v, padrao) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= ANO_MIN_ESTADO && n <= ANO_MAX_ESTADO ? n : padrao;
+};
+export const lerConsultaEstado = (search) => {
+  const p = new URLSearchParams(search);
+  const tabela = stateTableNames[p.get('tabela')] ? p.get('tabela') : 'tabela1';
+  let anoInicial = lerAnoEstado(p.get('anoInicial'), ANO_MIN_ESTADO);
+  let anoFinal = lerAnoEstado(p.get('anoFinal'), ANO_MAX_ESTADO);
+  if (anoInicial > anoFinal) [anoInicial, anoFinal] = [anoFinal, anoInicial];
+  return { tabela, anoInicial, anoFinal };
+};
+const enderecoEstado = ({ tabela, anoInicial, anoFinal }) => `/estado?tabela=${tabela}&anoInicial=${anoInicial}&anoFinal=${anoFinal}`;
 
 const StateRevenueTableContainer = () => {
   const theme = useTheme();
-  const [selectedTable, setSelectedTable] = useState('tabela1');
-  const [startYear, setStartYear] = useState(2007);
-  const [endYear, setEndYear] = useState(2025);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const inicial = useMemo(() => lerConsultaEstado(location.search), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [selectedTable, setSelectedTable] = useState(inicial.tabela);
+  const [startYear, setStartYear] = useState(inicial.anoInicial);
+  const [endYear, setEndYear] = useState(inicial.anoFinal);
   const [hasInitialLoad, setHasInitialLoad] = useState(false);
   const [tableTitle, setTableTitle] = useState('');
 
@@ -50,33 +73,34 @@ const StateRevenueTableContainer = () => {
     refetch(selectedTable);
   };
 
-  // Escutar eventos de filtro aplicados
+  // O endereço manda: a cada mudança (link aberto, "Mostrar", voltar) carrega a consulta dele
+  useEffect(() => {
+    const c = lerConsultaEstado(location.search);
+    if (!location.search) {
+      navigate(enderecoEstado(c), { replace: true });
+      return;
+    }
+    setSelectedTable(c.tabela);
+    setStartYear(c.anoInicial);
+    setEndYear(c.anoFinal);
+    setHasInitialLoad(true);
+    setTableTitle(`${stateTableNames[c.tabela]} (${c.anoInicial === c.anoFinal ? c.anoInicial : `${c.anoInicial}-${c.anoFinal}`})`);
+    refetch(c.tabela);
+  }, [location.search]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "Mostrar" da lateral: grava a consulta no endereço (o efeito acima carrega)
   useEffect(() => {
     const handleApplyFilters = (event) => {
-      setStartYear(event.detail.anoInicial);
-      setEndYear(event.detail.anoFinal);
-      
-      // Atualizar o tipo de tabela se foi passado no evento
-      if (event.detail.stateTableType) {
-        setSelectedTable(event.detail.stateTableType);
-      }
-      
-      setHasInitialLoad(true);
-      const yearDisplay = event.detail.anoInicial === event.detail.anoFinal 
-        ? event.detail.anoInicial 
-        : `${event.detail.anoInicial}-${event.detail.anoFinal}`;
-      
-      // Incluir o nome da tabela no título
-      const tableName = event.detail.stateTableType 
-        ? stateTableNames[event.detail.stateTableType] 
-        : stateTableNames[selectedTable];
-      setTableTitle(`${tableName} (${yearDisplay})`);
-      refetch(event.detail.stateTableType || selectedTable);
+      const d = event.detail || {};
+      navigate(enderecoEstado({
+        tabela: stateTableNames[d.stateTableType] ? d.stateTableType : selectedTable,
+        anoInicial: lerAnoEstado(d.anoInicial, ANO_MIN_ESTADO),
+        anoFinal: lerAnoEstado(d.anoFinal, ANO_MAX_ESTADO),
+      }));
     };
-
     window.addEventListener('applyFinancialFilters', handleApplyFilters);
     return () => window.removeEventListener('applyFinancialFilters', handleApplyFilters);
-  }, [refetch, selectedTable]);
+  }, [navigate, selectedTable]);
 
   return (
     <div className='app-container'>
@@ -104,7 +128,7 @@ const StateRevenueTableContainer = () => {
                 caminho="Dados financeiros  ›  Estado"
                 titulo={stateTableNames[selectedTable]}
                 etiquetas={['Piauí', periodoEtiqueta(startYear, endYear)]}
-                acoes={<ComoCitarButton titulo={`${stateTableNames[selectedTable]}: ${periodoEtiqueta(startYear, endYear)}`} />}
+                acoes={<AcoesPagina ficha="estado" tituloFicha={stateTableNames[selectedTable]} citacao={`${stateTableNames[selectedTable]}: ${periodoEtiqueta(startYear, endYear)}`} />}
               />
             )}
             <div className='table-container'>

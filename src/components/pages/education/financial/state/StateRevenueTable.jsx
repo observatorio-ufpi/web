@@ -17,13 +17,11 @@ import { ptBR } from 'date-fns/locale';
 import { saveAs } from 'file-saver';
 import { fetchIPCAData, calculateMonetaryCorrection, getMaxIPCADate } from '../../../../../utils/bacenApi.jsx';
 import '../../../../../style/Buttons.css';
-import TechnicalSheetButton from '../../../../common/TechnicalSheetButton.jsx';
 import { MonetaryCorrectionLabel, notaCorrecaoMonetaria, sufixoArquivoCorrecao } from '../../../../common/MonetaryCorrectionHelp';
 import DataSourceNote from '../../../../common/DataSourceNote';
 import SummaryCards from '../municipality/tables/SummaryCards';
 import { cores } from '../../../../../theme/tokens';
 import { FONTE_EXPORTACAO, EXCEL_CABECALHO_FUNDO, EXCEL_CABECALHO_TEXTO, PDF_CABECALHO_FUNDO, PDF_LINHA_ALTERNADA } from '../../../../../utils/exportStyle';
-import { ConteudoFicha } from '../../../../common/fichasTecnicas';
 import ColunaComExplicacao from '../../../../common/ColunaComExplicacao';
 import MenuExportar from '../../../../common/MenuExportar';
 import CartoesTabela, { AlternarVisao, useVisaoCelular } from '../../../../common/CartoesTabela.jsx';
@@ -626,9 +624,6 @@ const StateRevenueTable = ({ csvData, tableName, startYear, endYear, enableMonet
               { rotulo: 'Documento (PDF)', detalhe: 'pronto para imprimir', icone: <FaFilePdf />, acao: downloadPDF },
             ]}
           />
-          <TechnicalSheetButton dialogTitle={`Ficha técnica — ${tableName}`}>
-              <ConteudoFicha chave="estado" />
-            </TechnicalSheetButton>
         </div>
         
         {/* Fonte dos dados, com link pro documento original */}

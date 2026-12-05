@@ -21,7 +21,7 @@ const FinancialCategorySidebar = () => {
   // Em /indicadores-estaduais o endereço guarda só o período (StateIndicatorsContainer).
   const paginaMunicipal = ['/municipios', '/indicadores'].includes(location.pathname);
   const [filtrosDaUrl] = useState(() =>
-    paginaMunicipal || location.pathname === '/indicadores-estaduais' ? lerFiltrosMunicipaisDaUrl(location.search) : null
+    paginaMunicipal || ['/indicadores-estaduais', '/estado'].includes(location.pathname) ? lerFiltrosMunicipaisDaUrl(location.search) : null
   );
 
   // Estados para os filtros. Sem filtros no endereço, propõe o último município
@@ -34,7 +34,9 @@ const FinancialCategorySidebar = () => {
   );
   const [anoFinal, setAnoFinal] = useState(filtrosDaUrl?.anoFinal || 2025);
   const [selectedTableType, setSelectedTableType] = useState(filtrosDaUrl?.tableType || 'ownRevenues');
-  const [selectedStateTableType, setSelectedStateTableType] = useState('tabela1');
+  const [selectedStateTableType, setSelectedStateTableType] = useState(() =>
+    (location.pathname === '/estado' && new URLSearchParams(location.search).get('tabela')) || 'tabela1'
+  );
   const [selectedStateIndicatorType, setSelectedStateIndicatorType] = useState('financasPublicas');
   const [selectedStateSubIndicatorType, setSelectedStateSubIndicatorType] = useState('receitasImpostosProprios');
   const [selectedMunicipalIndicatorType, setSelectedMunicipalIndicatorType] = useState('financasPublicas');

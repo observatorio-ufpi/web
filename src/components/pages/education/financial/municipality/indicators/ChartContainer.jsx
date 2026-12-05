@@ -2,9 +2,8 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef } from '
 import { useLocation, useNavigate } from 'react-router-dom';
 import "../../../../../../App.css";
 import { Loading } from "../../../../../ui";
-import TechnicalSheetButton from "../../../../../common/TechnicalSheetButton.jsx";
-import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
-import { ConteudoFicha } from '../../../../../common/fichasTecnicas';
+import AcoesPagina from '../../../../../common/AcoesPagina';
+import DataSourceNote from '../../../../../common/DataSourceNote';
 import { municipios } from "../../../../../../utils/municipios.mapping";
 import { INDICADORES, PERGUNTAS, INDICADOR_PADRAO, ehIndicadorValido } from '../../../../../../utils/indicadoresMunicipais';
 import { lerFiltrosMunicipaisDaUrl, filtrosMunicipaisParaUrl } from '../../../../../../utils/financialUrlFilters';
@@ -134,10 +133,7 @@ function ChartContainer() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <BotaoCopiarLink />
-            <TechnicalSheetButton dialogTitle="Ficha técnica — Indicadores dos municípios">
-              <ConteudoFicha chave="indicadoresMunicipais" />
-            </TechnicalSheetButton>
+            <AcoesPagina ficha="indicadoresMunicipais" tituloFicha="Indicadores dos municípios" citacao={`${INDICADORES[indicador].titulo}: ${nomeLocal} (${filtros.anoInicial}–${filtros.anoFinal})`} />
           </div>
         </div>
 
@@ -152,6 +148,7 @@ function ChartContainer() {
             onComparar={(lista) => irPara({ comparar: lista.slice(0, MAX_COMPARAR) })}
           />
         </Suspense>
+        <DataSourceNote nivel="municipal" />
       </div>
     </div>
   );
