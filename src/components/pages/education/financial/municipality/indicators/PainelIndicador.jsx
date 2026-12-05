@@ -7,6 +7,7 @@ import { municipios, Regioes, FaixaPopulacional } from '../../../../../../utils/
 import { cores } from '../../../../../../theme/tokens';
 import { INDICADORES } from '../../../../../../utils/indicadoresMunicipais';
 import TextoGlossario from '../../../../../common/TextoGlossario';
+import { porMunicipio } from '../../../../../../utils/dadosIndicadores';
 import {
   estatisticas, intervaloAnos, num, formatos, variacaoSerie, fraseVariacao, passoRedondo,
   Cartoes, Legenda, caixaTooltip, PontoMunicipio, rotuloFim, BotaoTexto,
@@ -87,35 +88,6 @@ const buscarComposicao = async (filtros) => {
   return Promise.all(chaves.map((k) => buscar(PARTES_COMPOSICAO[k].endpoint, filtros)));
 };
 
-// número do item: "valor", "porcentagem" ou, nos períodos antigos, o último campo numérico
-const numeroDoItem = (item) => {
-  if (typeof item?.valor === 'number') return item.valor;
-  if (typeof item?.porcentagem === 'number') return item.porcentagem;
-  const nums = Object.entries(item || {}).filter(([k, v]) => k !== 'id' && !/Id$/.test(k) && typeof v === 'number').map(([, v]) => v);
-  return nums.length ? nums[nums.length - 1] : undefined;
-};
-
-// resposta da API -> { codigo: { ano: valor } }, só no período (alguns endpoints ignoram o filtro de ano)
-const porMunicipio = (resp, tipos, ano0, ano1, ignorarZero = false) => {
-  const saida = {};
-  Object.entries(resp?.data || {}).forEach(([cod, periodos]) => {
-    if (!periodos || typeof periodos !== 'object') return;
-    Object.values(periodos).forEach((regs) => {
-      (Array.isArray(regs) ? regs : []).forEach((reg) => {
-        const ano = Number(reg.ano);
-        if (!(ano >= ano0 && ano <= ano1)) return;
-        const itens = Object.values(reg).filter(Array.isArray).flat();
-        const item = tipos?.length ? itens.find((i) => tipos.includes(i.tipo)) : itens.find((i) => typeof numeroDoItem(i) === 'number');
-        const v = numeroDoItem(item);
-        if (typeof v === 'number' && Number.isFinite(v) && !(ignorarZero && v === 0)) {
-          (saida[String(cod).slice(0, 6)] ||= {})[ano] = v;
-        }
-      });
-    });
-  });
-  return saida;
-};
-
 const nomeDe = (cod) => municipios[cod]?.nomeMunicipio || cod;
 const temFiltroDeGrupo = (f) => Boolean(f.territorioDeDesenvolvimentoMunicipio || f.faixaPopulacionalMunicipio || f.aglomeradoMunicipio || f.gerenciaRegionalMunicipio);
 const descricaoGrupo = (f) => {
@@ -137,7 +109,26 @@ const posicao = (valoresPorMun, cod, ano) => {
 const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filtros, permiteNegativo }) => {
   const [ano, setAno] = useState(anos[anos.length - 1]);
   const [mostrarMapa, setMostrarMapa] = useState(false);
+  const [tocando, setTocando] = useState(false);
   useEffect(() => { if (!anos.includes(ano)) setAno(anos[anos.length - 1]); }, [anos, ano]);
+  // linha do tempo: avança um ano a cada 1,1 s e para no último
+  useEffect(() => {
+    if (!tocando) return undefined;
+    const t = setTimeout(() => {
+      const i = anos.indexOf(ano);
+      if (i < 0 || i >= anos.length - 1) setTocando(false);
+      else setAno(anos[i + 1]);
+    }, 1100);
+    return () => clearTimeout(t);
+  }, [tocando, ano, anos]);
+  const tocar = () => {
+    if (tocando) { setTocando(false); return; }
+    setMostrarMapa(true);
+    if (anos.indexOf(ano) >= anos.length - 1) setAno(anos[0]);
+    setTocando(true);
+  };
+  // faixas de cor fixas para todos os anos, para a cor mudar só quando o valor muda
+  const valoresEscala = useMemo(() => Object.values(valores).flatMap((m) => anos.map((a) => m[a])).filter((v) => typeof v === 'number'), [valores, anos]);
   const { linhas, ranking } = useMemo(() => {
     const lista = Object.entries(valores).filter(([, m]) => typeof m[ano] === 'number').map(([c, m]) => ({ c, v: m[ano] })).sort((a, b) => b.v - a.v);
     const med = mediana(ano);
@@ -180,16 +171,24 @@ const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filt
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <label className="inline-flex items-center gap-2 text-xs text-muted">
             Ano
-            <select value={ano} onChange={(e) => setAno(e.target.value)} className="border border-line-strong rounded-md px-2 py-1 text-sm text-ink bg-white">
+            <select value={ano} onChange={(e) => { setTocando(false); setAno(e.target.value); }} className="border border-line-strong rounded-md px-2 py-1 text-sm text-ink bg-white">
               {[...anos].reverse().map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
           </label>
           <span className="text-xs text-muted">{linhas.length} municípios · clique no nome de uma coluna para ordenar</span>
-          <BotaoTexto onClick={() => setMostrarMapa((m) => !m)} aria-pressed={mostrarMapa}>{mostrarMapa ? 'Esconder o mapa' : 'Ver no mapa'}</BotaoTexto>
+          <BotaoTexto onClick={() => { setTocando(false); setMostrarMapa((m) => !m); }} aria-pressed={mostrarMapa}>{mostrarMapa ? 'Esconder o mapa' : 'Ver no mapa'}</BotaoTexto>
+          {anos.length > 1 && (
+            <BotaoTexto onClick={tocar} aria-pressed={tocando}>
+              {tocando ? '❚❚ Pausar' : `▶ Ver de ${anos[0]} a ${anos[anos.length - 1]}`}
+            </BotaoTexto>
+          )}
         </div>
         {mostrarMapa && (
           <Suspense fallback={<Loading />}>
-            <MapaIndicador ranking={ranking} noRecorte={noRecorte} formatar={(v) => fmt.exato(v)} divergente={divergente} />
+            <div className="relative">
+              <p className="pointer-events-none absolute left-1 top-0 z-[1] text-5xl font-extrabold tabular-nums text-ink/80 sm:text-6xl" aria-live="polite">{ano}</p>
+              <MapaIndicador ranking={ranking} noRecorte={noRecorte} formatar={(v) => fmt.exato(v)} divergente={divergente} valoresEscala={valoresEscala} />
+            </div>
           </Suspense>
         )}
         <TabelaOrdenavel cabecalho={cab} linhas={linhas} destacar={[cod, ...comparados].filter(Boolean)} alturaMax={420} ordemInicial={{ col: 1, desc: false }} />
@@ -360,6 +359,7 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
         rotulo: `Cumpriu o mínimo (${textoMinimo})`,
         valor: `${anosMun.length - abaixo.length} de ${anosMun.length} anos`,
         cor: !abaixo.length ? cores.atende : abaixo.length === anosMun.length ? cores.naoAtende : cores.atencao,
+        cumpriu: !abaixo.length,
         detalhe: abaixo.length ? `✗ abaixo em ${abaixo.join(', ')}` : '✓ em todos os anos',
       });
     }
@@ -385,7 +385,7 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
       frase += ult.abaixo
         ? ` ${ult.abaixo} município${ult.abaixo === 1 ? ' ficou' : 's ficaram'} abaixo do mínimo de ${ult.minimo}%.`
         : ` Nenhum município ficou abaixo do mínimo de ${ult.minimo}%.`;
-      cartoes.push({ rotulo: `Abaixo do mínimo em ${ult.ano}`, valor: `${ult.abaixo} de ${ult.n}`, cor: ult.abaixo ? cores.naoAtende : cores.atende, detalhe: 'municípios' });
+      cartoes.push({ rotulo: `Abaixo do mínimo em ${ult.ano}`, valor: `${ult.abaixo} de ${ult.n}`, cor: ult.abaixo ? cores.naoAtende : cores.atende, cumpriu: !ult.abaixo, detalhe: 'municípios' });
     }
   }
 

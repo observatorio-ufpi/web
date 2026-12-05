@@ -200,6 +200,7 @@ const PainelSerieEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, cha
       rotulo: `Cumpriu o mínimo (${textoMinimo})`,
       valor: `${comMinimo.length - abaixo.length} de ${comMinimo.length} anos`,
       cor: !abaixo.length ? cores.atende : abaixo.length === comMinimo.length ? cores.naoAtende : cores.atencao,
+      cumpriu: !abaixo.length,
       detalhe: abaixo.length ? `✗ abaixo em ${abaixo.join(', ')}` : '✓ em todos os anos',
     }] : []),
   ];

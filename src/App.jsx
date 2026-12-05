@@ -43,6 +43,7 @@ const MunicipalityProfilePage = lazy(() => import("./components/pages/education/
 const TerritoryProfilePage = lazy(() => import("./components/pages/education/financial/municipality/profile/TerritoryProfilePage.jsx"));
 const ComparisonPage = lazy(() => import("./components/pages/education/financial/municipality/comparison/ComparisonPage.jsx"));
 const RankingPage = lazy(() => import("./components/pages/education/financial/municipality/ranking/RankingPage.jsx"));
+const HistoriaFinanciamento = lazy(() => import("./components/pages/education/financial/historia/HistoriaFinanciamento.jsx"));
 
 // Componente que renderiza o layout baseado na rota
 const AppWithLayout = () => {
@@ -168,6 +169,17 @@ function App() {
               <>
                 <Navbar />
                 <TerritoryProfilePage />
+                <Footer />
+              </>
+            }
+          />
+          {/* Página-história: o dinheiro da educação no Piauí em cinco passos */}
+          <Route
+            path="/historia"
+            element={
+              <>
+                <Navbar />
+                <HistoriaFinanciamento />
                 <Footer />
               </>
             }

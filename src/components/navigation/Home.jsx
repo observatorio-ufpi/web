@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { FaChevronDown, FaGraduationCap, FaDollarSign, FaMapMarkedAlt, FaFileAlt, FaBalanceScale, FaLayerGroup, FaBook, FaQuestionCircle } from 'react-icons/fa';
+import { FaChevronDown, FaGraduationCap, FaDollarSign, FaMapMarkedAlt, FaFileAlt, FaBalanceScale, FaLayerGroup, FaBook, FaBookOpen, FaQuestionCircle } from 'react-icons/fa';
 import BuscaInicio from '../common/BuscaInicio';
+import BuscaMunicipio from '../common/BuscaMunicipio';
+import DivisoriaSerra from '../common/DivisoriaSerra';
 import NumeroAnimado from '../common/NumeroAnimado';
 import { Card } from '../ui';
 import { formatNumber, formatCurrency, ibgeService } from '../../services/ibgeService.jsx';
@@ -202,6 +204,9 @@ const Home = () => {
             let tooltipTimeout;
             
             newPolygon.addEventListener('mouseenter', (e) => {
+              // acende os municípios do mesmo território e apaga os outros
+              municipiosContainer.classList.add('com-foco');
+              municipiosContainer.querySelectorAll('polygon').forEach((p) => p.classList.toggle('mesmo-territorio', !!territorioDesenvolvimento && p.getAttribute('data-territorio') === territorioDesenvolvimento));
               // Limpar timeout anterior se existir
               if (tooltipTimeout) {
                 clearTimeout(tooltipTimeout);
@@ -247,6 +252,7 @@ const Home = () => {
             });
             
             newPolygon.addEventListener('mouseleave', () => {
+              municipiosContainer.classList.remove('com-foco');
               // Limpar timeout se existir
               if (tooltipTimeout) {
                 clearTimeout(tooltipTimeout);
@@ -475,6 +481,7 @@ const Home = () => {
           <nav aria-label="Ferramentas" className="mt-10 flex flex-wrap items-center justify-center gap-2">
             <span className="mr-1 text-sm font-semibold text-muted">Ferramentas:</span>
             {[
+              ['/historia', 'A história do dinheiro da educação', FaBookOpen],
               ['/ranking', 'Ranking e mapa', FaMapMarkedAlt],
               ['/comparar', 'Comparar municípios', FaBalanceScale],
               ['/territorio', 'Territórios', FaLayerGroup],
@@ -494,6 +501,7 @@ const Home = () => {
         </div>
       </section>
 
+      <DivisoriaSerra className="mt-10" />
       {/* Data Overview */}
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4">
@@ -505,7 +513,7 @@ const Home = () => {
           </h2>
           <div className="mb-12 flex flex-wrap items-center justify-center gap-3">
             {selectedMunicipality === '22' ? (
-              <p className="text-texto">Clique em um município no mapa para visualizar a suas características básicas</p>
+              <p className="text-texto">Clique num município no mapa ou procure pelo nome para ver as características básicas dele</p>
             ) : (
               <>
                 <Link
@@ -696,8 +704,15 @@ const Home = () => {
               </Card>
             </div>
 
-            {/* Mapa do Piauí Interativo */}
-            <div className="flex items-center justify-center w-full max-w-sm">
+            {/* Mapa do Piauí Interativo, com busca para achar a cidade pelo nome */}
+            <div className="flex flex-col items-stretch justify-center gap-3 w-full max-w-sm">
+              <BuscaMunicipio
+                placeholder="Encontrar cidade no mapa"
+                onEscolher={(cod) => {
+                  const id = Object.keys(municipios).find((k) => k.startsWith(cod)) || cod;
+                  setSelectedMunicipality(id);
+                }}
+              />
               <div className="relative w-full h-auto" style={{ position: 'relative' }}>
                 <svg 
                   width="802" 
@@ -711,21 +726,21 @@ const Home = () => {
                       polygon {
                         stroke: white;
                         stroke-width: 0.1;
-                        transition: all 0.2s ease;
+                        transition: fill 0.2s ease, opacity 0.3s ease, stroke 0.2s ease;
                         cursor: pointer;
                       }
-                      
-                      polygon:hover {
-                        fill: #FF5733 !important;
-                        stroke: #FF5733;
-                        stroke-width: 0.3;
-                        filter: brightness(1.1);
+                      #municipios.com-foco polygon:not(.mesmo-territorio):not(.selected) {
+                        opacity: 0.35;
                       }
-                      
+                      polygon:hover {
+                        stroke: #2A2019;
+                        stroke-width: 1.2;
+                        filter: brightness(0.92);
+                      }
                       polygon.selected {
-                        fill: #22c55e !important;
-                        stroke: #22c55e;
-                        stroke-width: 0.5;
+                        fill: #8E4A2E !important;
+                        stroke: #2A2019;
+                        stroke-width: 1.2;
                       }
                     `}
                   </style>
@@ -739,7 +754,7 @@ const Home = () => {
                 {/* Tooltip */}
                 <div 
                   id="map-tooltip"
-                  className="fixed hidden bg-white text-gray-800 text-sm px-3 py-2 rounded-lg shadow-lg pointer-events-none z-20 border-2 border-green-500"
+                  className="fixed hidden bg-white text-gray-800 text-sm px-3 py-2 rounded-lg shadow-lg pointer-events-none z-20 border border-line"
                   style={{
                     minWidth: '120px',
                     textAlign: 'center',

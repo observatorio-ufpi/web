@@ -28,6 +28,7 @@ const PAGINAS = [
   { titulo: 'Indicadores financeiros dos municípios', destino: '/indicadores', extra: 'graficos' },
   { titulo: 'Indicadores financeiros do Estado', destino: '/indicadores-estaduais', extra: 'graficos estadual' },
   { titulo: 'Ranking dos dados financeiros dos municípios', destino: '/ranking', extra: 'maiores menores posicao' },
+  { titulo: 'Para onde vai o dinheiro da educação no Piauí', destino: '/historia', extra: 'historia passo a passo fundeb mde impostos mapa' },
   { titulo: 'Mapa do Piauí por indicador', destino: '/ranking?ver=mapa', extra: 'mapa territorio' },
   { titulo: 'Comparar municípios', destino: '/comparar', extra: 'comparacao lado a lado' },
   { titulo: 'Territórios de desenvolvimento', destino: '/territorio', extra: 'regioes territorio' },

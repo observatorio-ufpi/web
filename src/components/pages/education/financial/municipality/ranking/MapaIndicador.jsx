@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { municipios } from '../../../../../../utils/municipios.mapping.jsx';
 import { cores } from '../../../../../../theme/tokens';
+import BuscaMunicipio from '../../../../../common/BuscaMunicipio';
 
 // Mapa do Piauí colorido pelo indicador do ranking.
 //   - dado sem lado ("quanto"): 5 faixas por quantil, terracota do claro ao escuro;
@@ -46,7 +47,10 @@ const cortesIguais = (valores, partes) => {
 
 // ranking: [{ codigo, nome, valor, posicao }] já filtrado e ordenado; noRecorte(codigo) → bool
 // divergente (opcional): { centro, abaixo: 'rótulo', acima: 'rótulo', tolerancia }
-const MapaIndicador = ({ ranking, noRecorte, formatar, divergente }) => {
+// valoresEscala (opcional): valores de todos os anos, para as faixas não mudarem quando o ano muda
+// (linha do tempo). Passar o mouse num município acende os do mesmo território.
+// compacto: só o mapa e uma legenda curta embaixo (página-história)
+const MapaIndicador = ({ ranking, noRecorte, formatar, divergente, valoresEscala, rodape = null, compacto = false }) => {
   const [poligonos, setPoligonos] = useState(null);
   const [erro, setErro] = useState(false);
   // fixado: último município clicado (fica no painel); sobre: o que está sob o mouse agora
@@ -87,7 +91,7 @@ const MapaIndicador = ({ ranking, noRecorte, formatar, divergente }) => {
 
   const { porCodigo, faixas, div } = useMemo(() => {
     const mapa = Object.fromEntries(ranking.map((it) => [it.codigo, it]));
-    const valores = ranking.map((it) => it.valor);
+    const valores = valoresEscala?.length ? valoresEscala : ranking.map((it) => it.valor);
     const temLados = valores.some((v) => v < 0) && valores.some((v) => v > 0);
     const d = divergente || (temLados ? { centro: 0, abaixo: 'abaixo de zero', acima: 'acima de zero' } : null);
     if (d && valores.length) {
@@ -124,7 +128,7 @@ const MapaIndicador = ({ ranking, noRecorte, formatar, divergente }) => {
         : [],
       div: null,
     };
-  }, [ranking, divergente]);
+  }, [ranking, divergente, valoresEscala]);
 
   const faixaDe = (v) => faixas.find((f) => f.testa(v));
   const corDe = (codigo) => {
@@ -138,7 +142,35 @@ const MapaIndicador = ({ ranking, noRecorte, formatar, divergente }) => {
   if (erro) return <p className="text-sm text-muted">Não foi possível carregar o mapa.</p>;
   if (!poligonos) return <div className="h-[520px] animate-pulse rounded-[14px] bg-white" aria-hidden="true" />;
 
+  const territorioFoco = foco ? municipios[foco]?.territorioDesenvolvimento : null;
   const itemFoco = foco && (porCodigo[foco] || { codigo: foco, nome: municipios[foco]?.nomeMunicipio || foco });
+
+  if (compacto) {
+    return (
+      <div className="flex flex-col gap-2">
+        <svg viewBox="0 0 803 1161" className="mx-auto h-auto max-h-[62vh] w-full" role="img" aria-label="Mapa dos municípios do Piauí" onMouseLeave={() => setSobre(null)}>
+          {poligonos.map((p) => (
+            <polygon key={p.codigo} points={p.pontos} fill={corDe(p.codigo)} stroke="#FFFFFF" strokeWidth={0.6}
+              className="transition-[fill] duration-700" onMouseEnter={() => setSobre(p.codigo)}>
+              <title>{`${municipios[p.codigo]?.nomeMunicipio || p.codigo}: ${porCodigo[p.codigo] ? formatar(porCodigo[p.codigo].valor) : 'sem dado'}`}</title>
+            </polygon>
+          ))}
+        </svg>
+        <p className="min-h-[1.25rem] text-center text-xs text-muted" aria-live="polite">
+          {sobre ? `${municipios[sobre]?.nomeMunicipio}: ${porCodigo[sobre] ? formatar(porCodigo[sobre].valor) : 'sem dado'}` : 'Passe o mouse num município para ver o valor.'}
+        </p>
+        <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-texto">
+          {faixas.filter((f) => contar(f) > 0).map((f) => (
+            <li key={f.cor} className="inline-flex items-center gap-1">
+              <span className="h-2.5 w-4 rounded-sm" style={{ backgroundColor: f.cor }} />
+              {f.de === -Infinity ? `abaixo de ${formatar(f.ate)}` : f.ate === Infinity ? `${formatar(f.de)} ou mais` : `${formatar(f.de)} a ${formatar(f.ate)}`}
+              <span className="text-muted">({contar(f)})</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_260px]">
@@ -159,7 +191,8 @@ const MapaIndicador = ({ ranking, noRecorte, formatar, divergente }) => {
             fill={corDe(p.codigo)}
             stroke="#FFFFFF"
             strokeWidth={0.6}
-            className="cursor-pointer transition-[fill] duration-200"
+            opacity={territorioFoco && municipios[p.codigo]?.territorioDesenvolvimento !== territorioFoco ? 0.38 : 1}
+            className="cursor-pointer transition-[fill,opacity] duration-300"
             onMouseEnter={() => setSobre(p.codigo)}
             onClick={() => setFixado(p.codigo)}
           >
@@ -177,10 +210,12 @@ const MapaIndicador = ({ ranking, noRecorte, formatar, divergente }) => {
       </svg>
 
       <aside className="space-y-4">
+        <BuscaMunicipio onEscolher={(c) => { setSobre(null); setFixado(c); }} />
         <div className="min-h-[112px] rounded-[14px] border border-line bg-white p-4" aria-live="polite">
           {itemFoco ? (
             <>
               <p className="text-base font-semibold text-ink">{itemFoco.nome}</p>
+              {territorioFoco && <p className="text-xs text-muted">Território {territorioFoco} · os municípios dele ficam acesos no mapa</p>}
               {itemFoco.valor !== undefined ? (
                 <p className="mt-1 text-sm text-texto">
                   <strong className="text-lg text-ink">{formatar(itemFoco.valor)}</strong>
@@ -235,9 +270,12 @@ const MapaIndicador = ({ ranking, noRecorte, formatar, divergente }) => {
           <p className="mt-2 text-xs text-muted">
             {div
               ? `Terracota: ${div.abaixo}; azul-petróleo: ${div.acima}. Quanto mais escura, mais longe de ${formatar(div.centro)}. O número ao lado conta os municípios.`
-              : 'Cada cor reúne cerca de 1/5 dos municípios do recorte; o número ao lado conta os municípios.'}
+              : valoresEscala?.length
+                ? 'As faixas valem para todos os anos, para comparar um ano com outro; o número ao lado conta os municípios deste ano.'
+                : 'Cada cor reúne cerca de 1/5 dos municípios do recorte; o número ao lado conta os municípios.'}
           </p>
         </div>
+        {rodape}
       </aside>
     </div>
   );

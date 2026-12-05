@@ -1,4 +1,5 @@
 import React from 'react';
+import { CarregandoRupestre } from '../common/Rupestre';
 
 const Loading = ({ 
   variant = 'spinner',
@@ -15,8 +16,20 @@ const Loading = ({
   
   const spinnerClasses = `${sizes[size]} border-2 border-areia border-t-brand rounded-full animate-spin`;
   
+  // Tamanho médio ou grande: figuras da Serra da Capivara pulando; pequeno: o círculo de sempre
   const variants = {
-    spinner: (
+    spinner: size === 'small' ? (
+      <div className="flex flex-col items-center justify-center space-y-3">
+        <div className={spinnerClasses}></div>
+        {text && <p className="text-gray-600 text-sm">{text}</p>}
+      </div>
+    ) : (
+      <div className="flex flex-col items-center justify-center space-y-3" role="status">
+        <CarregandoRupestre tamanho={size === 'large' ? 'h-14' : 'h-10'} />
+        {text && <p className="text-muted text-sm">{text}</p>}
+      </div>
+    ),
+    circulo: (
       <div className="flex flex-col items-center justify-center space-y-3">
         <div className={spinnerClasses}></div>
         {text && <p className="text-gray-600 text-sm">{text}</p>}

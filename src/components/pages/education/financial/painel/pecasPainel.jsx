@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { cores } from '../../../../../theme/tokens';
 import { carregarExcelJS, carregarHtml2canvas } from '../../../../../utils/bibliotecasExportacao';
 import TextoGlossario from '../../../../common/TextoGlossario';
+import CheckAnimado from '../../../../common/CheckAnimado';
 import { SEM_DADO, ehSemDado } from '../../../../../utils/semDado';
 
 // Peças compartilhadas pelos painéis de indicadores (municipais e estaduais):
@@ -97,7 +98,10 @@ export const Cartoes = ({ itens }) => (
     {itens.map((c) => (
       <div key={c.rotulo} className="border border-line rounded-lg px-3 py-2.5 flex flex-col gap-0.5 min-w-0">
         <span className="text-xs text-muted leading-snug">{c.rotulo}</span>
-        <span className="text-xl font-bold tabular-nums leading-tight break-words" style={{ color: c.cor || cores.tinta }}>{c.valor}</span>
+        <span className="inline-flex items-center gap-1.5 text-xl font-bold tabular-nums leading-tight break-words" style={{ color: c.cor || cores.tinta }}>
+          {c.cumpriu && <CheckAnimado className="h-5 w-5 shrink-0" />}
+          {c.valor}
+        </span>
         {c.detalhe && <span className="text-xs text-muted leading-snug">{c.detalhe}</span>}
       </div>
     ))}

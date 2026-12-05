@@ -11,6 +11,7 @@ import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import SummaryCards from '../tables/SummaryCards';
 import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 import ResumoEmTexto from './ResumoEmTexto';
+import CartaoMunicipio from './CartaoMunicipio';
 import { registrarRecente } from '../../../../../../utils/municipiosRecentes';
 import { ANO_FINAL, PERIODOS, PERIODO_PADRAO, SECOES, agruparPorAno, slugTerritorio } from './perfilComum';
 import { Regioes } from '../../../../../../utils/municipios.mapping.jsx';
@@ -213,6 +214,14 @@ const MunicipalityProfilePage = () => {
           </div>
           <div className="flex w-full shrink-0 flex-col items-stretch gap-3 print:hidden sm:w-auto">
             {trocarMunicipio}
+            <CartaoMunicipio
+              nome={municipio.nomeMunicipio}
+              codigo={codigo}
+              territorio={municipio.territorioDesenvolvimento}
+              populacao={municipio.populacao}
+              secoes={secoesCarregadas}
+              pronto={['constitutionalLimitMde', 'expensesBasicEducationFundeb', 'municipalTaxesRevenues'].every((t) => secoesCarregadas[t])}
+            />
             <button
               type="button"
               onClick={() => window.print()}
