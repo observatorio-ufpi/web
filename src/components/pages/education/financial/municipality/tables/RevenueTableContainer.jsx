@@ -31,12 +31,16 @@ import { ExpandMore, ExpandLess, ArrowDropDown } from '@mui/icons-material';
 import { buildStyledWorkbook } from "../../../../../../utils/excelExportUtils.js";
 import TechnicalSheetButton from "../../../../../common/TechnicalSheetButton.jsx";
 import { lerFiltrosMunicipaisDaUrl, filtrosMunicipaisParaUrl } from "../../../../../../utils/financialUrlFilters.js";
+import { lerMunicipioAtual } from '../../../../../../utils/municipioAtual';
+import { ANO_INICIAL_RREO, ANO_FINAL_RREO_MUNICIPAL, ANO_PADRAO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
+import { municipios as municipiosMapa } from '../../../../../../utils/municipios.mapping';
 import { FONTE_EXPORTACAO } from '../../../../../../utils/exportStyle';
 import { ConteudoFicha } from '../../../../../common/fichasTecnicas';
 import ComoCitarButton from "../../../../../common/ComoCitarButton.jsx";
 import SkeletonTabela from '../../../../../common/SkeletonTabela';
 import { repetirUltimaConsulta } from '../../../../../../utils/repetirConsulta';
 import { carregarJSZip } from '../../../../../../utils/bibliotecasExportacao';
+import { SEM_DADO } from '../../../../../../utils/semDado';
 
 // Opções para os selects
 function RevenueTableContainer() {
@@ -312,9 +316,21 @@ function RevenueTableContainer() {
 
     window.addEventListener('applyFinancialFilters', handleApplyFilters);
 
-    // Abriu por um link com filtros na URL: já mostra a consulta direto
+    // Abriu por um link com filtros na URL: já mostra a consulta direto.
+    // Sem filtros, a página não abre vazia: Tabela 1 do último município escolhido
+    // (2007 até o último ano) ou, sem município, todos os municípios no último ano.
     const filtrosDaUrl = lerFiltrosMunicipaisDaUrl(location.search);
     if (filtrosDaUrl) handleFilterChange(filtrosDaUrl);
+    else {
+      const codigo = lerMunicipioAtual();
+      handleFilterChange({
+        tableType: 'ownRevenues',
+        codigoMunicipio: codigo,
+        nomeMunicipio: codigo ? municipiosMapa[codigo]?.nomeMunicipio : null,
+        anoInicial: codigo ? ANO_INICIAL_RREO : ANO_PADRAO_MUNICIPAL,
+        anoFinal: codigo ? ANO_FINAL_RREO_MUNICIPAL : ANO_PADRAO_MUNICIPAL,
+      });
+    }
 
     return () => window.removeEventListener('applyFinancialFilters', handleApplyFilters);
   }, []);
@@ -501,7 +517,7 @@ function RevenueTableContainer() {
               typeToRowToValue[type] &&
               typeToRowToValue[type][row] !== undefined
                 ? typeToRowToValue[type][row]
-                : "-"
+                : SEM_DADO
             ),
           ]),
           source: fonte,
@@ -541,7 +557,7 @@ function RevenueTableContainer() {
               typeToRowToValue[type] &&
               typeToRowToValue[type][row] !== undefined
                 ? typeToRowToValue[type][row]
-                : "-"
+                : SEM_DADO
             ),
           ]),
           source: fonte,
@@ -575,7 +591,7 @@ function RevenueTableContainer() {
           ...types.map((type) =>
             typeToRowToValue[type] && typeToRowToValue[type][row] !== undefined
               ? typeToRowToValue[type][row]
-              : "-"
+              : SEM_DADO
           ),
         ]),
         source: fonte,
@@ -659,7 +675,7 @@ function RevenueTableContainer() {
             ...types.map((type) =>
               typeToRowToValue[type] && typeToRowToValue[type][row] !== undefined
                 ? typeToRowToValue[type][row]
-                : "-"
+                : SEM_DADO
             ),
           ]);
         });
@@ -683,7 +699,7 @@ function RevenueTableContainer() {
             ...types.map((type) =>
               typeToRowToValue[type] && typeToRowToValue[type][row] !== undefined
                 ? typeToRowToValue[type][row]
-                : "-"
+                : SEM_DADO
             ),
           ]);
         });
@@ -699,7 +715,7 @@ function RevenueTableContainer() {
           ...types.map((type) =>
             typeToRowToValue[type] && typeToRowToValue[type][row] !== undefined
               ? typeToRowToValue[type][row]
-              : "-"
+              : SEM_DADO
           ),
         ]);
       });

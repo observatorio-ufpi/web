@@ -1,200 +1,130 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import "../../../../../../App.css";
-import "../../../../../../style/ChartPagination.css";
-import StateChartComponent from "./StateChartComponent";
 import { Loading } from "../../../../../ui";
-import { loadStateCSVData } from "../../../../../../services/stateDataService";
-import TechnicalSheetButton from "../../../../../common/TechnicalSheetButton.jsx";
-import EmptyState from '../../../../../common/EmptyState';
-import PageHeader, { periodoEtiqueta } from '../../../../../common/PageHeader';
-import { ConteudoFicha } from '../../../../../common/fichasTecnicas';
-import { repetirUltimaConsulta } from '../../../../../../utils/repetirConsulta';
-import {
-  processRevenueCompositionData,
-  processConstitutionalTransfersData,
-  processFundebData,
-  processMDEData,
-  processMDEPercentageData,
-  processEducationProfessionalsData,
-  processAdditionalRevenueData,
-  processRPEBCompositionData,
-} from "../../../../../../utils/processStateData";
+import AcoesPagina from '../../../../../common/AcoesPagina';
+import DataSourceNote from '../../../../../common/DataSourceNote';
+import { INDICADORES_ESTADO, PERGUNTAS_ESTADO, INDICADOR_ESTADO_PADRAO, ehIndicadorEstadoValido } from '../../../../../../utils/indicadoresEstaduais';
+import { ANO_INICIAL_RREO, ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 
-// Um gráfico por subindicador, no mesmo esquema dos indicadores municipais.
-const SUBINDICADORES = {
-  receitasImpostosProprios: {
-    titulo: '1.1 - Composição das receitas de impostos próprios',
-    tabela: 1,
-    campo: 'revenueComposition',
-    indicatorType: 'revenue-composition',
-    processDataFunction: processRevenueCompositionData,
-    title: 'Composição das Receitas de Impostos Próprios do Estado do Piauí',
-    enableMonetaryCorrection: true,
-  },
-  transferenciasConstitucionais: {
-    titulo: '1.2 - Composição das transferências constitucionais',
-    tabela: 3,
-    campo: 'constitutionalTransfers',
-    indicatorType: 'constitutional-transfers',
-    processDataFunction: processConstitutionalTransfersData,
-    title: 'Composição das Transferências Constitucionais Recebidas pelo Estado do Piauí',
-    enableMonetaryCorrection: true,
-  },
-  rpeb: {
-    titulo: '2.1 - Composição da Receita Potencial de Educação (RPEB)',
-    tabela: 12,
-    campo: 'rpeb',
-    indicatorType: 'rpeb-composition',
-    processDataFunction: processRPEBCompositionData,
-    title: 'Composição da Receita Potencial da Educação Básica (RPEB) no Estado do Piauí',
-    enableMonetaryCorrection: true,
-  },
-  receitasAdicionais: {
-    titulo: '2.2 - Receitas adicionais para o financiamento do ensino',
-    tabela: 6,
-    campo: 'additionalRevenue',
-    indicatorType: 'additional-revenue',
-    processDataFunction: processAdditionalRevenueData,
-    title: 'Receitas Adicionais para o Financiamento do Ensino no Estado do Piauí',
-    enableMonetaryCorrection: true,
-  },
-  fundeb: {
-    titulo: '3.1 - Composição do Fundeb',
-    tabela: 7,
-    campo: 'fundeb',
-    indicatorType: 'fundeb-composition',
-    processDataFunction: processFundebData,
-    title: 'Composição do Fundeb no Estado do Piauí',
-    enableMonetaryCorrection: true,
-  },
-  mdeValores: {
-    titulo: '4.1 - Valores exigidos e aplicados em MDE',
-    tabela: 9,
-    campo: 'mde',
-    indicatorType: 'mde-values',
-    processDataFunction: processMDEData,
-    title: 'Valores Exigidos e Aplicados em MDE no Estado do Piauí',
-    enableMonetaryCorrection: true,
-  },
-  mdePercentual: {
-    titulo: '4.2 - Percentual aplicado em MDE',
-    tabela: 9,
-    campo: 'mde',
-    indicatorType: 'mde-percentage',
-    processDataFunction: processMDEPercentageData,
-    title: 'Percentual Aplicado em MDE no Estado do Piauí',
-    chartType: 'line',
-    yAxisLabel: 'Percentual (%)',
-  },
-  profissionais: {
-    titulo: '4.3 - Despesas com profissionais da educação básica',
-    tabela: 10,
-    campo: 'educationProfessionals',
-    indicatorType: 'education-professionals',
-    processDataFunction: processEducationProfessionalsData,
-    title: 'Despesas com Profissionais da Educação Básica no Estado do Piauí',
-    enableMonetaryCorrection: true,
-  },
+// Página /indicadores-estaduais, no mesmo formato da /indicadores dos municípios.
+// O endereço é a fonte do estado: ?indicador=…&anoInicial=…&anoFinal=…&ipca=1
+// — o link pode ser copiado e mandado, e o "voltar" do navegador funciona.
+// O indicador é escolhido no catálogo da página; o período fica na lateral.
+
+const PainelEstadual = lazy(() => import('./PainelEstadual'));
+const ANO_MAX = ANO_FINAL_RREO_MUNICIPAL;
+
+const lerAno = (v) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= ANO_INICIAL_RREO && n <= ANO_MAX ? n : null;
 };
 
-function StateIndicatorsContainer() {
-  const [apiData, setApiData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [selectedSubIndicator, setSelectedSubIndicator] = useState('receitasImpostosProprios');
-  const [hasInitialLoad, setHasInitialLoad] = useState(false);
-  const [startYear, setStartYear] = useState(2007);
-  const [endYear, setEndYear] = useState(2025);
-
-  const loadCSVData = async (subIndicator, inicio, fim) => {
-    const spec = SUBINDICADORES[subIndicator];
-    if (!spec) {
-      setApiData(null);
-      setError('Indicador não reconhecido');
-      return;
-    }
-    const de = inicio ?? startYear;
-    const ate = fim ?? endYear;
-    setLoading(true);
-    try {
-      const rows = await loadStateCSVData(spec.tabela);
-      const filtrados = (Array.isArray(rows) ? rows : []).filter((item) => {
-        const year = parseInt(item.Ano, 10);
-        return year >= de && year <= ate;
-      });
-      setApiData({ [spec.campo]: filtrados });
-      setError(null);
-    } catch (err) {
-      console.error('Erro ao carregar dados:', err);
-      setError(err.message);
-      setApiData(null);
-    } finally {
-      setLoading(false);
-    }
+const lerEstado = (search) => {
+  const params = new URLSearchParams(search);
+  const indicador = params.get('indicador');
+  let anoInicial = lerAno(params.get('anoInicial')) ?? ANO_INICIAL_RREO;
+  let anoFinal = lerAno(params.get('anoFinal')) ?? ANO_MAX;
+  if (anoInicial > anoFinal) [anoInicial, anoFinal] = [anoFinal, anoInicial];
+  return {
+    indicador: ehIndicadorEstadoValido(indicador) ? indicador : INDICADOR_ESTADO_PADRAO,
+    anoInicial,
+    anoFinal,
+    ipca: params.get('ipca') === '1',
+    enderecoVazio: !indicador,
   };
+};
 
+const paraEndereco = ({ indicador, anoInicial, anoFinal, ipca }) => {
+  const params = new URLSearchParams({ indicador, anoInicial: String(anoInicial), anoFinal: String(anoFinal) });
+  if (ipca) params.set('ipca', '1');
+  return `/indicadores-estaduais?${params}`;
+};
+
+// Catálogo: os indicadores agrupados pela pergunta que respondem
+const Catalogo = ({ atual, onEscolher }) => (
+  <nav aria-label="Escolha o indicador" className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+    {PERGUNTAS_ESTADO.map(({ pergunta, indicadores }) => (
+      <div key={pergunta} className="bg-white border border-line rounded-xl px-3.5 py-3 flex flex-col gap-2">
+        <h2 className="text-sm font-bold text-ink">{pergunta}</h2>
+        <div className="flex flex-wrap gap-1.5">
+          {indicadores.map((k) => {
+            const ativo = k === atual;
+            return (
+              <button
+                key={k}
+                type="button"
+                onClick={() => onEscolher(k)}
+                aria-pressed={ativo}
+                title={INDICADORES_ESTADO[k].titulo}
+                className={`text-xs font-semibold rounded-full px-2.5 py-1 border transition-colors focus-visible:outline-2 focus-visible:outline-delta ${ativo ? 'bg-brand border-brand text-white' : 'bg-white border-line-strong text-texto hover:border-delta hover:text-delta-texto hover:bg-delta/5'}`}
+              >
+                {INDICADORES_ESTADO[k].curto}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </nav>
+);
+
+function StateIndicatorsContainer() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const estado = useMemo(() => lerEstado(location.search), [location.search]);
+  const estadoRef = useRef(estado);
+  estadoRef.current = estado;
+
+  const irPara = useCallback((mudancas, { substituir = false } = {}) => {
+    navigate(paraEndereco({ ...estadoRef.current, ...mudancas }), { replace: substituir });
+  }, [navigate]);
+
+  // Endereço vazio: grava o estado resolvido para o link já sair completo
   useEffect(() => {
-    const handleApplyFilters = (event) => {
-      const { anoInicial, anoFinal, stateSubIndicatorType } = event.detail;
-      const sub = stateSubIndicatorType || selectedSubIndicator;
-      setStartYear(anoInicial);
-      setEndYear(anoFinal);
-      setSelectedSubIndicator(sub);
-      setHasInitialLoad(true);
-      loadCSVData(sub, anoInicial, anoFinal);
+    if (estado.enderecoVazio) irPara({}, { substituir: true });
+  }, [estado.enderecoVazio, irPara]);
+
+  // "Mostrar" / "Limpar" da lateral: período
+  useEffect(() => {
+    const aplicar = (event) => {
+      const f = event.detail || {};
+      irPara({ anoInicial: lerAno(f.anoInicial) ?? ANO_INICIAL_RREO, anoFinal: lerAno(f.anoFinal) ?? ANO_MAX });
     };
+    window.addEventListener('applyFinancialFilters', aplicar);
+    return () => window.removeEventListener('applyFinancialFilters', aplicar);
+  }, [irPara]);
 
-    window.addEventListener('applyFinancialFilters', handleApplyFilters);
-    return () => window.removeEventListener('applyFinancialFilters', handleApplyFilters);
-  }, [selectedSubIndicator, startYear, endYear]);
-
-  const spec = SUBINDICADORES[selectedSubIndicator];
-  const serie = spec && apiData ? apiData[spec.campo] : null;
-  const temDados = Array.isArray(serie) && serie.length > 0;
+  const { indicador, anoInicial, anoFinal, ipca } = estado;
 
   return (
-    <div>
-      <div className="app-container">
-        <div className="data-section">
-          {loading && <Loading />}
-
-          {!loading && error && (
-            <EmptyState erro titulo="Não foi possível carregar os dados" texto="Pode ser uma instabilidade na conexão ou no servidor." onTentarDeNovo={repetirUltimaConsulta} />
-          )}
-
-          {!loading && !error && !hasInitialLoad && (
-            <EmptyState titulo="Monte sua consulta" texto={'Escolha o indicador e o subindicador na lateral e clique em "Mostrar".'} />
-          )}
-
-          {!loading && !error && hasInitialLoad && !temDados && (
-            <EmptyState titulo="Nenhum dado encontrado" texto="Tente outro período ou outro filtro." />
-          )}
-
-          {!loading && !error && temDados && (
-            <>
-              <PageHeader
-                caminho="Dados financeiros  ›  Indicadores do Estado"
-                titulo={spec.titulo}
-                etiquetas={['Piauí', periodoEtiqueta(startYear, endYear)]}
-                acoes={
-                  <TechnicalSheetButton className="" dialogTitle={"Ficha técnica — Indicadores do Estado"}>
-                    <ConteudoFicha chave="indicadoresEstaduais" />
-                  </TechnicalSheetButton>
-                }
-              />
-              <StateChartComponent
-                key={selectedSubIndicator}
-                indicatorType={spec.indicatorType}
-                processDataFunction={spec.processDataFunction}
-                title={spec.title}
-                enableMonetaryCorrection={!!spec.enableMonetaryCorrection}
-                chartType={spec.chartType || 'bar'}
-                yAxisLabel={spec.yAxisLabel || 'Valor'}
-                data={serie}
-              />
-            </>
-          )}
+    <div className="app-container">
+      <div className="data-section flex flex-col gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col gap-1 min-w-0">
+            <h1 className="text-2xl font-bold text-ink leading-tight">Indicadores do Estado do Piauí</h1>
+            <p className="text-sm text-muted">
+              Governo do Estado · {anoInicial}–{anoFinal}. Escolha o indicador abaixo; o período fica na lateral.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <AcoesPagina ficha="indicadoresEstaduais" tituloFicha="Indicadores do Estado" citacao={`${INDICADORES_ESTADO[indicador].titulo}: Piauí (${anoInicial}–${anoFinal})`} />
+          </div>
         </div>
+
+        <Catalogo atual={indicador} onEscolher={(k) => irPara({ indicador: k })} />
+
+        <Suspense fallback={<Loading />}>
+          <PainelEstadual
+            key={indicador}
+            indicador={indicador}
+            ano0={anoInicial}
+            ano1={anoFinal}
+            ipca={ipca}
+            onIpca={(ativo) => irPara({ ipca: ativo }, { substituir: true })}
+          />
+        </Suspense>
+        <DataSourceNote nivel="estadual" />
       </div>
     </div>
   );

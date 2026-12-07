@@ -482,7 +482,7 @@ export const municipios = {
     nomeMunicipio: 'Cocal de Telha',
     territorioDesenvolvimento: Regioes.CARNAUBAIS,
     aglomerado: '5',
-    gerencia: '1',
+    gerencia: '5',
     populacao: 4911,
     faixaPopulacional: FaixaPopulacional.MENOS_DE_5000_HABITANTES,
   },

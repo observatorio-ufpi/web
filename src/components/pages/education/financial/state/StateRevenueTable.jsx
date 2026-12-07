@@ -17,18 +17,17 @@ import { ptBR } from 'date-fns/locale';
 import { saveAs } from 'file-saver';
 import { fetchIPCAData, calculateMonetaryCorrection, getMaxIPCADate } from '../../../../../utils/bacenApi.jsx';
 import '../../../../../style/Buttons.css';
-import TechnicalSheetButton from '../../../../common/TechnicalSheetButton.jsx';
 import { MonetaryCorrectionLabel, notaCorrecaoMonetaria, sufixoArquivoCorrecao } from '../../../../common/MonetaryCorrectionHelp';
 import DataSourceNote from '../../../../common/DataSourceNote';
 import SummaryCards from '../municipality/tables/SummaryCards';
 import { cores } from '../../../../../theme/tokens';
 import { FONTE_EXPORTACAO, EXCEL_CABECALHO_FUNDO, EXCEL_CABECALHO_TEXTO, PDF_CABECALHO_FUNDO, PDF_LINHA_ALTERNADA } from '../../../../../utils/exportStyle';
-import { ConteudoFicha } from '../../../../common/fichasTecnicas';
 import ColunaComExplicacao from '../../../../common/ColunaComExplicacao';
 import MenuExportar from '../../../../common/MenuExportar';
 import CartoesTabela, { AlternarVisao, useVisaoCelular } from '../../../../common/CartoesTabela.jsx';
 import { carregarLogo, topoConteudoPdf, finalizarPdfComLogo } from "../../../../../utils/logoExportacao.js";
 import { carregarExcelJS, carregarJsPDF } from '../../../../../utils/bibliotecasExportacao';
+import { SEM_DADO, ehSemDado } from '../../../../../utils/semDado';
 // Mesmo visual da tabela municipal (RevenueTable): cabeçalho areia compacto,
 // números alinhados pelas casas decimais, coluna de total destacada
 const isColunaTotal = (type) => /total/i.test(type);
@@ -393,7 +392,7 @@ const StateRevenueTable = ({ csvData, tableName, startYear, endYear, enableMonet
               maximumFractionDigits: 2,
             });
           } else {
-            return value || "-";
+            return ehSemDado(value) ? SEM_DADO : value;
           }
         }),
       ];
@@ -607,7 +606,7 @@ const StateRevenueTable = ({ csvData, tableName, startYear, endYear, enableMonet
                         <CenteredTableCell key={idx} align="right">
                           {typeof value === 'number' 
                             ? `${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${type.includes('%') ? '%' : ''}`
-                            : value || '-'}
+                            : (ehSemDado(value) ? SEM_DADO : value)}
                         </CenteredTableCell>
                       );
                     })}
@@ -625,9 +624,6 @@ const StateRevenueTable = ({ csvData, tableName, startYear, endYear, enableMonet
               { rotulo: 'Documento (PDF)', detalhe: 'pronto para imprimir', icone: <FaFilePdf />, acao: downloadPDF },
             ]}
           />
-          <TechnicalSheetButton dialogTitle={`Ficha técnica — ${tableName}`}>
-              <ConteudoFicha chave="estado" />
-            </TechnicalSheetButton>
         </div>
         
         {/* Fonte dos dados, com link pro documento original */}

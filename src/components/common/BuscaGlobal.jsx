@@ -4,6 +4,7 @@ import { FaSearch, FaMapMarkerAlt, FaMapMarkedAlt, FaTable, FaFileAlt, FaBook } 
 import { municipios, Regioes } from '../../utils/municipios.mapping.jsx';
 import { tableOptions } from '../pages/education/financial/municipality/tables/tableConfig.js';
 import { GLOSSARIO } from '../../utils/glossario';
+import { ANO_FINAL_RREO_MUNICIPAL, ANO_PADRAO_MUNICIPAL } from '../../utils/anosFinanceiros';
 
 // Busca do site: municípios, territórios, tabelas, páginas e termos do glossário.
 // Duas formas de usar as mesmas peças (buscarResultados + ListaResultados):
@@ -27,6 +28,7 @@ const PAGINAS = [
   { titulo: 'Indicadores financeiros dos municípios', destino: '/indicadores', extra: 'graficos' },
   { titulo: 'Indicadores financeiros do Estado', destino: '/indicadores-estaduais', extra: 'graficos estadual' },
   { titulo: 'Ranking dos dados financeiros dos municípios', destino: '/ranking', extra: 'maiores menores posicao' },
+  { titulo: 'Para onde vai o dinheiro da educação no Piauí', destino: '/historia', extra: 'historia passo a passo fundeb mde impostos mapa' },
   { titulo: 'Mapa do Piauí por indicador', destino: '/ranking?ver=mapa', extra: 'mapa territorio' },
   { titulo: 'Comparar municípios', destino: '/comparar', extra: 'comparacao lado a lado' },
   { titulo: 'Territórios de desenvolvimento', destino: '/territorio', extra: 'regioes territorio' },
@@ -59,8 +61,8 @@ const ITENS = [
   ...tableOptions.map((t) => ({
     tipo: 'tabela',
     titulo: t.label,
-    detalhe: 'Tabela financeira · todos os municípios em 2024',
-    destino: `/municipios?tabela=${t.value}&anoInicial=2024&anoFinal=2024`,
+    detalhe: `Tabela financeira · todos os municípios em ${ANO_PADRAO_MUNICIPAL}`,
+    destino: `/municipios?tabela=${t.value}&anoInicial=${ANO_PADRAO_MUNICIPAL}&anoFinal=${ANO_PADRAO_MUNICIPAL}`,
     chave: semAcento(t.label),
   })),
   ...PAGINAS.map((p) => ({ tipo: 'pagina', titulo: p.titulo, destino: p.destino, chave: semAcento(`${p.titulo} ${p.extra}`) })),

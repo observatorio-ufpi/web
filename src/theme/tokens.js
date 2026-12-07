@@ -21,6 +21,23 @@ export const cores = {
   fundo: '#F6F3F2', // fundo do site
   zebra: '#FCFAF8', // linhas alternadas de tabela
 
+  // Paleta "cores do Piauí" (proposta aprovada em 05/12/2026). A terracota acima é a
+  // das pinturas da Serra da Capivara; estas completam a paleta:
+  delta: '#0A82A8', // azul-petróleo do Delta do Parnaíba: a cor oposta da terracota (17° × 194° no círculo).
+  //                   Referência (Piauí, grupo), lado "acima/ganha" dos mapas, passar o mouse.
+  //                   Só em linhas, áreas e bordas: 4,4:1 com o branco, abaixo do mínimo para texto.
+  deltaTexto: '#1F5F73', // petróleo escuro para texto e links (7,1:1 com o branco)
+  caju: '#E8A020', // caju e cajuína: 2ª série dos gráficos; nunca em texto
+  carnauba: '#4A8F2C', // carnaubais do norte: 3ª série dos gráficos (o verde de "cumpriu" é outro)
+  // opala de Pedro II: efeito de brilho, um lugar só por tela (borda da busca da página inicial)
+  opala: 'linear-gradient(115deg, #1F5F73, #3E97B5 30%, #8FD3C7 55%, #C9B6EC 78%, #E8A020)',
+
+  // Mapas. Sequencial ("quanto"): terracota do claro ao escuro.
+  mapaSequencial: ['#ECD5C7', '#DBB49D', '#C38A6C', '#A8603F', '#733A23'],
+  // Divergente (dado com lado): 3 tons de terracota (abaixo, do mais longe ao mais perto),
+  // areia no centro e 3 tons de petróleo (acima, do mais perto ao mais longe).
+  mapaDivergente: ['#8E4A2E', '#C07A5A', '#E3B9A3', '#E8DCCB', '#A8D3E0', '#4FA3C2', '#1D5E73'],
+
   // Com significado
   atende: '#2E6E4F', // cumpriu o mínimo legal
   atencao: '#A65A0B', // avisos (ex.: valores corrigidos pelo IPCA)

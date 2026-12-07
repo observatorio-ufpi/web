@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { lerMunicipioAtual, salvarMunicipioAtual } from "../utils/municipioAtual";
 import { municipios } from "../utils/citiesMapping";
 
 const EducationFilterContext = createContext();
@@ -13,8 +14,10 @@ export const useEducationFilters = () => {
   return context;
 };
 
+// Município do endereço (?municipio=, 7 ou 6 dígitos) ou, sem ele, o último
+// escolhido em qualquer seção do site (utils/municipioAtual)
 const municipioDaUrl = () => {
-  const codigo = new URLSearchParams(window.location.search).get("municipio") || "";
+  const codigo = new URLSearchParams(window.location.search).get("municipio") || lerMunicipioAtual() || "";
   if (municipios[codigo]) return codigo;
   if (/^\d{6}$/.test(codigo)) return Object.keys(municipios).find((c) => c.startsWith(codigo)) || "";
   return "";
@@ -31,6 +34,11 @@ export const EducationFilterProvider = ({ children }) => {
   const [endYear, setEndYear] = useState(2024);
   // Município pode vir do endereço (?municipio=, 7 ou 6 dígitos) — ex.: busca da home
   const [city, setCity] = useState(municipioDaUrl);
+
+  // lembra o município para as outras seções (financeiro, indicadores, Educação básica)
+  useEffect(() => {
+    if (city) salvarMunicipioAtual(String(city).slice(0, 6));
+  }, [city]);
 
   const [rowDimension, setRowDimension] = useState("");
   const [columnDimension, setColumnDimension] = useState("");

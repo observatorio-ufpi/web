@@ -9,11 +9,11 @@ import { cores } from '../../theme/tokens';
 const FONTE_RREO =
   'RREO — Relatório Resumido da Execução Orçamentária, Anexo 8 (Demonstrativo das Receitas e Despesas com MDE), 6º bimestre, publicado no SIOPE/FNDE. Elaboração: OPEPI/UFPI.';
 const PERIODO_RREO =
-  'Anual (6º bimestre, que representa o acumulado do exercício). Série de 2007 a 2024, conforme a disponibilidade de cada município e ano.';
+  'Anual (6º bimestre, que representa o acumulado do exercício). Série de 2007 a 2025, conforme a disponibilidade de cada município e ano.';
 const VALORES_RREO =
   'Valores nominais em reais, como declarados pelo município. O botão "Correção monetária" atualiza os valores pelo IPCA para comparar anos diferentes.';
 const LAYOUT_RREO =
-  'O formato do RREO mudou ao longo dos anos (principalmente em 2021 e 2023). Algumas linhas não existem em todos os períodos — nesses casos a tabela mostra "–".';
+  'O formato do RREO mudou ao longo dos anos (principalmente em 2021 e 2023). Algumas linhas não existem em todos os períodos — nesses casos a tabela mostra "…" (não informado). Valor zero aparece como 0,00.';
 
 const MUNICIPAIS = {
   ownRevenues: {
@@ -72,10 +72,30 @@ const OUTRAS = {
     calculo: 'Cada indicador é uma razão entre rubricas do RREO (ex.: participação do Fundeb = receitas do Fundeb ÷ receita resultante de impostos × 100). Divisões por zero retornam 0.',
   },
   indicadoresEstaduais: {
-    oQue: 'Gráficos da evolução das finanças da educação do Estado do Piauí, agrupados como os indicadores municipais: finanças públicas, capacidade de financiamento, recursos do Fundeb e controle da aplicação.',
-    calculo: 'Calculados a partir das tabelas estaduais, com as mesmas regras das tabelas.',
+    oQue: 'Evolução das finanças da educação do Estado do Piauí, agrupada pela pergunta que cada indicador responde: de onde vem o dinheiro, quanto o Estado tem para a educação, como o Fundeb pesa nas contas, se o Estado cumpre os mínimos legais e em que a educação gasta.',
+    calculo: 'Calculados a partir das tabelas estaduais, com as mesmas regras das tabelas. A participação dos impostos próprios é o total dos impostos próprios dividido pela soma desse total com as transferências constitucionais. Na RPEB, a primeira parte já desconta o que o Estado destina ao Fundeb. Os valores em reais são nominais; a opção "Corrigir pela inflação" os atualiza pelo IPCA (Banco Central) a partir de 31 de dezembro de cada ano.',
   },
 };
+
+// Páginas que juntam várias tabelas (comparação, ranking, perfis)
+Object.assign(OUTRAS, {
+  comparar: {
+    oQue: 'Os mesmos dados das tabelas municipais, lado a lado para até 4 municípios num ano, com a diferença entre eles.',
+    calculo: 'Valores e percentuais iguais aos das tabelas de origem; nada é recalculado na comparação.',
+  },
+  ranking: {
+    oQue: 'Os municípios em ordem por um dado das tabelas municipais num ano, em lista ou no mapa, com filtro por território e faixa de população.',
+    calculo: 'Ordenação do maior para o menor valor. Em reais, há a opção por habitante (valor ÷ população do mapeamento de municípios do OPEPI). No mapa, cada cor reúne cerca de 1/5 dos municípios; quando o dado tem lado (valores negativos e positivos), terracota é abaixo de zero e azul-petróleo acima.',
+  },
+  perfilMunicipio: {
+    oQue: 'Os principais números de todas as tabelas financeiras de um município numa página só, com resumo em texto, municípios parecidos para comparar e cartão para compartilhar.',
+    calculo: 'Os cartões usam os mesmos valores das tabelas. "Municípios parecidos" são os da mesma faixa de população com tamanho mais próximo; os do mesmo território vêm primeiro.',
+  },
+  perfilTerritorio: {
+    oQue: 'Os números financeiros de um território de desenvolvimento: soma dos municípios que o compõem e comparação entre eles.',
+    calculo: 'Valores em reais somados entre os municípios do território; percentuais mostrados município a município (não se soma percentual).',
+  },
+});
 
 const EDUCACAO = {
   basica: {
@@ -83,6 +103,12 @@ const EDUCACAO = {
     calculo: 'Contagens por ano. Sem detalhamento escolhido, os totais somam combinações fixas para evitar contar o mesmo aluno duas vezes. Etapas anteriores a 2021 são convertidas para a classificação atual quando a série atravessa 2020/2021.',
     fonte: 'Laboratório de Dados Educacionais (LDE), a partir dos microdados do Censo Escolar da Educação Básica (INEP).',
     periodo: 'Anual.',
+  },
+  basicaV2: {
+    oQue: 'Dados da educação básica no Piauí (matrículas, docentes, turmas, escolas, funcionários e auxiliares), com uma dimensão ou o cruzamento de duas (etapa, rede, localidade e outras), para o Piauí, um grupo de municípios ou um município.',
+    calculo: 'Contagens por ano somadas pela API para o local escolhido. Em 2021 a fonte mudou a metodologia de alguns recortes; essas séries aparecem separadas por período metodológico e podem não ser comparáveis entre si.',
+    fonte: 'Censo Escolar da Educação Básica (INEP), via API do SIMCAQ (simcaq.c3sl.ufpr.br).',
+    periodo: 'Anual, de 2007 a 2024 (alguns recortes só em parte do período).',
   },
   superior: {
     oQue: 'Dados da educação superior no Piauí: instituições, matrículas de graduação, docentes e cursos, com detalhamento por modalidade, rede, organização acadêmica, faixa etária, instituição e município.',
@@ -142,5 +168,8 @@ export const ConteudoFicha = ({ chave }) => {
   }
   return null;
 };
+
+// Fonte de uma categoria educacional, para o rodapé das páginas (DataSourceNote)
+export const fonteEducacional = (chave) => EDUCACAO[chave]?.fonte || null;
 
 export const temFicha = (chave) => Boolean(MUNICIPAIS[chave] || OUTRAS[chave] || EDUCACAO[chave]);

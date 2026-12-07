@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useMediaQuery } from '@mui/material';
 import { FaTable, FaThList } from 'react-icons/fa';
+import { SEM_DADO } from '../../utils/semDado';
 
 // No celular, tabelas largas viram um cartão por linha (ano ou município), com
 // as colunas empilhadas — sem rolagem lateral. O botão ao lado deixa voltar à tabela.
@@ -39,7 +40,7 @@ export const AlternarVisao = ({ celular, preferencia, setPreferencia }) => {
 };
 
 // rows: linhas; types: colunas; rotuloLinha(row); valor(type, row) → nó já formatado
-// (ou null para "–"); destaque(type) → coluna de total, vai para o topo do cartão.
+// (ou null para "…", não informado); destaque(type) → coluna de total, vai para o topo do cartão.
 const CartoesTabela = ({ rows, types, rotuloLinha, valor, destaque = () => false, vazio = 'Nenhum dado encontrado.' }) => {
   if (!rows.length) {
     return <p className="rounded-[14px] border border-dashed border-line-strong bg-white px-4 py-6 text-center text-sm italic text-muted">{vazio}</p>;
@@ -56,14 +57,14 @@ const CartoesTabela = ({ rows, types, rotuloLinha, valor, destaque = () => false
           {totais.map((t) => (
             <div key={t} className="flex items-baseline justify-between gap-3 bg-areia/50 px-4 py-2.5">
               <span className="text-[13px] font-semibold text-ink">{t}</span>
-              <span className="text-right text-[15px] font-bold tabular-nums text-ink">{valor(t, row) ?? '–'}</span>
+              <span className="text-right text-[15px] font-bold tabular-nums text-ink">{valor(t, row) ?? SEM_DADO}</span>
             </div>
           ))}
           <dl className="divide-y divide-line px-4">
             {demais.map((t) => (
               <div key={t} className="flex items-baseline justify-between gap-3 py-2">
                 <dt className="text-[13px] leading-snug text-muted">{t}</dt>
-                <dd className="shrink-0 text-right text-sm tabular-nums text-texto">{valor(t, row) ?? '–'}</dd>
+                <dd className="shrink-0 text-right text-sm tabular-nums text-texto">{valor(t, row) ?? SEM_DADO}</dd>
               </div>
             ))}
           </dl>

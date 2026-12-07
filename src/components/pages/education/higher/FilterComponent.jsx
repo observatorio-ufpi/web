@@ -5,11 +5,10 @@ import DataTable from './DataTable.jsx';
 import { Loading } from '../../../ui';
 import { useEducationFilters } from '../../../../contexts/EducationFilterContext';
 import { municipios, Regioes, FaixaPopulacional } from '../../../../utils/citiesMapping';
-import TechnicalSheetButton from '../../../common/TechnicalSheetButton.jsx';
 import EmptyState from '../../../common/EmptyState';
-import { ConteudoFicha } from '../../../common/fichasTecnicas';
 import SkeletonTabela from '../../../common/SkeletonTabela';
 import TituloConsultaEducacional from '../../../common/TituloConsultaEducacional';
+import DataSourceNote from '../../../common/DataSourceNote';
 
 function FilterComponent() {
   const filters = useEducationFilters();
@@ -270,7 +269,7 @@ function FilterComponent() {
 
           {!isLoading && !error && data && title ? (
             <Box sx={{ padding: 2 }}>
-              <TituloConsultaEducacional texto={title} area="Educação superior" />
+              <TituloConsultaEducacional texto={title} area="Educação superior" ficha="superior" />
             </Box>
           ) : null}
           <ApiHigherContainer
@@ -315,11 +314,7 @@ function FilterComponent() {
                 fetchAllDataConfig={null}
               />
 
-              <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop: 2 }}>
-                <TechnicalSheetButton dialogTitle={"Ficha técnica — Educação superior"}>
-              <ConteudoFicha chave="superior" />
-            </TechnicalSheetButton>
-              </Box>
+              <DataSourceNote nivel="educacional" chave="superior" />
             </>
           ) : null}
       </div>

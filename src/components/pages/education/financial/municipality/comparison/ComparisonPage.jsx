@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
 import { Select } from '../../../../../ui';
@@ -14,7 +14,11 @@ import { municipios } from '../../../../../../utils/municipios.mapping.jsx';
 import { cores } from '../../../../../../theme/tokens';
 import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import { formatarMoedaCompacta } from '../tables/SummaryCards';
-import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
+import { ANO_FINAL_RREO_MUNICIPAL, ANO_PADRAO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
+import { lerMunicipioAtual } from '../../../../../../utils/municipioAtual';
+import { SEM_DADO } from '../../../../../../utils/semDado';
+import AcoesPagina from '../../../../../common/AcoesPagina';
+import { Exportar } from '../../painel/pecasPainel';
 
 // Comparação de 2 a 4 municípios num mesmo ano, para um tipo de dado.
 // Uma única consulta traz todos os municípios do ano (a mesma usada nos cards);
@@ -22,13 +26,13 @@ import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 // /comparar?tabela=constitutionalLimitMde&ano=2023&municipios=220670,221100
 
 const ANO_MIN = 2007;
-const ANO_MAX = 2024;
+const ANO_MAX = ANO_FINAL_RREO_MUNICIPAL;
 const MAX_MUNICIPIOS = 4;
 const TABELAS = tableOptions.filter((t) => TABLE_MAPPINGS[t.value]?.resumo);
 
 const ehPercentual = (coluna) => coluna.includes('%');
 const formatar = (v, coluna) => {
-  if (typeof v !== 'number') return '–';
+  if (typeof v !== 'number') return SEM_DADO;
   const n = v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return ehPercentual(coluna) ? `${n}%` : n;
 };
@@ -52,8 +56,9 @@ const lerUrl = (search) => {
   const p = new URLSearchParams(search);
   const tabela = TABLE_MAPPINGS[p.get('tabela')] ? p.get('tabela') : 'constitutionalLimitMde';
   const anoNum = Number(p.get('ano'));
-  const ano = anoNum >= ANO_MIN && anoNum <= ANO_MAX ? anoNum : 2023;
-  const lista = (p.get('municipios') || '').split(',').filter((c) => municipios[c]).slice(0, MAX_MUNICIPIOS);
+  const ano = anoNum >= ANO_MIN && anoNum <= ANO_MAX ? anoNum : ANO_PADRAO_MUNICIPAL;
+  // sem municípios no endereço, começa com o último escolhido nas outras seções
+  const lista = (p.has('municipios') ? p.get('municipios').split(',') : [lerMunicipioAtual()]).filter((c) => c && municipios[c]).slice(0, MAX_MUNICIPIOS);
   const colunas = Object.keys(TABLE_MAPPINGS[tabela].map);
   const colunaPedida = p.get('coluna');
   const coluna = tabela === 'complementaryProtocol' && colunas.includes(colunaPedida)
@@ -128,6 +133,7 @@ const ComparisonPage = () => {
 
   const posicaoMediana = barras.length && medianas[principal] != null ? (medianas[principal] / barras[0].maxRef) * 100 : null;
   const pronto = selecionados.length >= 2 && valores && !carregando;
+  const alvoExportar = useRef(null);
 
   return (
     <div className="app-container">
@@ -135,7 +141,7 @@ const ComparisonPage = () => {
         caminho="Dados financeiros  ›  Comparar municípios"
         titulo="Comparar municípios"
         etiquetas={selecionados.length ? [...nomes, String(ano)] : [String(ano)]}
-        acoes={<BotaoCopiarLink />}
+        acoes={<AcoesPagina ficha="comparar" tituloFicha="Comparar municípios" citacao={`Comparação de municípios: ${selecionados.length ? nomes.join(', ') : 'Piauí'} (${ano})`} />}
       />
 
       {/* Controles da comparação */}
@@ -262,7 +268,7 @@ const ComparisonPage = () => {
           </Box>
 
           {/* Tabela completa: municípios nas linhas, todas as colunas da tabela */}
-          <TableContainer component={Paper} elevation={0} sx={{ border: `1px solid ${cores.linha}`, borderRadius: '14px' }}>
+          <TableContainer ref={alvoExportar} component={Paper} elevation={0} sx={{ border: `1px solid ${cores.linha}`, borderRadius: '14px' }}>
             <Table aria-label={`Comparação: ${tituloTabela}`}>
               <TableHead>
                 <TableRow>
@@ -321,6 +327,20 @@ const ComparisonPage = () => {
           <Typography sx={{ fontSize: '13px', color: cores.textoSuave, marginTop: '10px' }}>
             Valores nominais de {ano}. A mediana considera todos os municípios com dado neste ano e nesta coluna.
           </Typography>
+          <Box sx={{ marginTop: '12px' }}>
+            <Exportar
+              nomeArquivo={`opepi-comparacao-${tabela}-${ano}`}
+              alvo={alvoExportar}
+              planilhas={[{
+                nome: 'Comparação',
+                cabecalho: ['Código IBGE', 'Município', ...colunas],
+                linhas: [
+                  ...selecionados.map((c) => [c, municipios[c]?.nomeMunicipio || c, ...colunas.map((col) => (typeof valores[col]?.[c] === 'number' ? valores[col][c] : null))]),
+                  ['', 'Mediana do Piauí', ...colunas.map((col) => medianas[col] ?? null)],
+                ],
+              }]}
+            />
+          </Box>
           <DataSourceNote nivel="municipal" />
         </>
       )}

@@ -18,6 +18,7 @@ const TITULOS_POR_ROTA = {
   '/indicadores-estaduais': 'Indicadores financeiros do Estado',
   '/comparar': 'Comparar municípios',
   '/ranking': 'Ranking dos dados financeiros dos municípios',
+  '/historia': 'Para onde vai o dinheiro da educação no Piauí',
   '/dados-educacionais/basica': 'Educação básica',
   '/dados-educacionais/condicoes-de-oferta': 'Condições de oferta',
   '/dados-educacionais/superior': 'Educação superior',

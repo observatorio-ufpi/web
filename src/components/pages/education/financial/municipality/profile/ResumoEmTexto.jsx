@@ -43,7 +43,7 @@ const comparacaoMediana = (valor, mediana) => {
 };
 
 // Série { ano: valor } de uma coluna, em ordem cronológica, só com valores numéricos
-const serie = (secao, coluna) => {
+export const serie = (secao, coluna) => {
   if (!secao?.dados?.[coluna]) return [];
   return [...secao.linhas]
     .sort((a, b) => Number(a) - Number(b))

@@ -7,10 +7,9 @@ import { Loading } from '../../../ui';
 import ApiContainer from './ApiComponent.jsx';
 import CensoEscolarDataTable from './CensoEscolarDataTable.jsx';
 import CensoEscolarFilterComponent from './CensoEscolarFilterComponent.jsx';
-import TechnicalSheetButton from '../../../common/TechnicalSheetButton.jsx';
 import EmptyState from '../../../common/EmptyState';
-import { ConteudoFicha } from '../../../common/fichasTecnicas';
 import SkeletonTabela from '../../../common/SkeletonTabela';
+import DataSourceNote from '../../../common/DataSourceNote';
 
 function CensoEscolarComponent() {
   const apiRef = useRef();
@@ -258,11 +257,7 @@ function CensoEscolarComponent() {
         {!isLoading && !error && data && <CensoEscolarDataTable data={data} title={title} />}
 
         {!isLoading && !error && data && (
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop: 2 }}>
-            <TechnicalSheetButton dialogTitle={"Ficha técnica — Condições de oferta"}>
-              <ConteudoFicha chave="condicoes" />
-            </TechnicalSheetButton>
-          </Box>
+          <DataSourceNote nivel="educacional" chave="condicoes" />
         )}
 
         <ApiContainer

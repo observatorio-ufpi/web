@@ -29,6 +29,9 @@ const endpoints = {
   allTables:
     import.meta.env.VITE_API_PUBLIC_URL + "/researches/all-revenues-expenses",
 
+  // todas as partes da composição numa chamada (a API devolve { iptu: …, iss: …, … })
+  "composicao-todas":
+    import.meta.env.VITE_API_PUBLIC_URL + "/revenue-composition/todas",
   "iptu-composition":
     import.meta.env.VITE_API_PUBLIC_URL + "/revenue-composition/iptu",
   "iss-composition":

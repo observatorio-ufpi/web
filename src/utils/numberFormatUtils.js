@@ -1,3 +1,4 @@
+import { SEM_DADO, ehSemDado } from './semDado';
 export function parseLooseNumber(value) {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
@@ -54,13 +55,13 @@ export function parseLooseNumber(value) {
 
 export function formatPtBrNumber(value, { minimumFractionDigits = 2, maximumFractionDigits = 2 } = {}) {
   const n = typeof value === 'number' ? value : parseLooseNumber(value);
-  if (n === null) return value ?? '-';
+  if (n === null) return ehSemDado(value) ? SEM_DADO : value;
   return n.toLocaleString('pt-BR', { minimumFractionDigits, maximumFractionDigits });
 }
 
 export function formatPtBrCurrency(value, { minimumFractionDigits = 2, maximumFractionDigits = 2 } = {}) {
   const n = typeof value === 'number' ? value : parseLooseNumber(value);
-  if (n === null) return value ?? '-';
+  if (n === null) return ehSemDado(value) ? SEM_DADO : value;
   return n.toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -72,7 +73,7 @@ export function formatPtBrCurrency(value, { minimumFractionDigits = 2, maximumFr
 // Formats percentage values that are already in the 0..100 scale.
 export function formatPtBrPercent(value, { minimumFractionDigits = 2, maximumFractionDigits = 2 } = {}) {
   const n = typeof value === 'number' ? value : parseLooseNumber(value);
-  if (n === null) return value ?? '-';
+  if (n === null) return ehSemDado(value) ? SEM_DADO : value;
   return `${n.toLocaleString('pt-BR', { minimumFractionDigits, maximumFractionDigits })}%`;
 }
 

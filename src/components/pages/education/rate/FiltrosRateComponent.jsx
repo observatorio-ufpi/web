@@ -7,11 +7,10 @@ import '../../../../style/TableFilters.css';
 import ApiRateContainer from './ApiRateComponent.jsx';
 import TableRateComponent from './TableRateComponent.jsx';
 import { Loading } from "../../../ui";
-import TechnicalSheetButton from '../../../common/TechnicalSheetButton.jsx';
 import EmptyState from '../../../common/EmptyState';
-import { ConteudoFicha } from '../../../common/fichasTecnicas';
 import SkeletonTabela from '../../../common/SkeletonTabela';
 import TituloConsultaEducacional from '../../../common/TituloConsultaEducacional';
+import DataSourceNote from '../../../common/DataSourceNote';
 
 function FiltrosRateComponent() {
   const yearLimits = useMemo(() => ({
@@ -279,7 +278,7 @@ function FiltrosRateComponent() {
 
           {!isLoading && !error && data && title ? (
             <Box sx={{ padding: 2 }}>
-              <TituloConsultaEducacional texto={title} area="Indicadores educacionais" />
+              <TituloConsultaEducacional texto={title} area="Indicadores educacionais" ficha="taxas" />
             </Box>
           ) : null}
 
@@ -310,11 +309,7 @@ function FiltrosRateComponent() {
                 title={title}
               />
 
-              <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop: 2 }}>
-                <TechnicalSheetButton dialogTitle={"Ficha técnica — Indicadores educacionais"}>
-              <ConteudoFicha chave="taxas" />
-            </TechnicalSheetButton>
-              </Box>
+              <DataSourceNote nivel="educacional" chave="taxas" />
             </>
           ) : null}
       </div>

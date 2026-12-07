@@ -1,5 +1,6 @@
 import React from 'react';
 import { cores } from '../../theme/tokens';
+import { Veado } from './Rupestre';
 
 // Caixa de estado vazio/erro das páginas financeiras ("Monte sua consulta",
 // "Nenhum dado encontrado"...). Antes cada página tinha um texto solto
@@ -21,6 +22,7 @@ const EmptyState = ({ titulo, texto, erro = false, onTentarDeNovo = null }) => (
       backgroundColor: cores.superficie,
     }}
   >
+    {!erro && <Veado className="mx-auto mb-3 h-12 w-auto opacity-80" />}
     {titulo && (
       <strong style={{ display: 'block', fontSize: '18px', color: erro ? cores.naoAtende : cores.tinta, marginBottom: '6px' }}>
         {titulo}

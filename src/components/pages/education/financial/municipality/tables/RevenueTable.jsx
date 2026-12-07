@@ -43,9 +43,9 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 import { mudancaRREO } from "../../../../../../utils/mudancasRREO";
+import { SEM_DADO, TEXTO_SEM_DADO } from '../../../../../../utils/semDado';
 
-export const SEM_DADO_TOOLTIP =
-  'O símbolo "—" na tabela indica ausência de dados para o período ou a categoria selecionada. Isso pode ocorrer porque o item não constava no RREO do período ou porque o município não informou o dado.';
+export const SEM_DADO_TOOLTIP = TEXTO_SEM_DADO;
 
 // Largura mínima proporcional ao nome da coluna: nomes longos ("Educação de
 // Jovens e Adultos...") quebravam em 5-6 linhas e deixavam o cabeçalho enorme
@@ -248,7 +248,7 @@ const RevenueTable = ({
   const correcaoAtiva = useMonetaryCorrection && !!correctedData;
   const notaValores = correcaoAtiva ? notaCorrecaoMonetaria(targetDate) : null;
 
-  // Se existe pelo menos uma célula sem dado, mostra a legenda explicando o "-"
+  // Se existe pelo menos uma célula sem dado, mostra a legenda explicando o "…"
   const temCelulaSemDado = useMemo(() => {
     return rows.some((row) =>
       types.some(
@@ -264,7 +264,7 @@ const RevenueTable = ({
 
   // Função para formatar valores baseado no tipo
   const formatValue = (value, type) => {
-    if (value === undefined || value === null) return "-";
+    if (value === undefined || value === null) return SEM_DADO;
     
     if (isPercentageType(type)) {
       return `${value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
@@ -479,7 +479,7 @@ const RevenueTable = ({
           ) {
             return formatValue(finalDisplayData[type][row], type);
           } else {
-            return "-";
+            return SEM_DADO;
           }
         }),
       ];
@@ -916,7 +916,7 @@ const RevenueTable = ({
                           formatValue(finalDisplayData[type][row], type)
                         ) : (
                           <Tooltip title={SEM_DADO_TOOLTIP} arrow enterTouchDelay={0}>
-                            <span style={{ cursor: "help", color: cores.textoSuave }}>–</span>
+                            <span style={{ cursor: "help", color: cores.textoSuave }} aria-label="não informado">{SEM_DADO}</span>
                           </Tooltip>
                         )}
                       </BodyCell>
@@ -932,7 +932,7 @@ const RevenueTable = ({
       </>
       )}
 
-      {/* Legenda do "–" (só aparece se a tabela tiver alguma célula vazia) */}
+      {/* Legenda do "…" (só aparece se a tabela tiver alguma célula vazia) */}
       {mostrarRodape && temCelulaSemDado && (
         <Typography
           variant="caption"

@@ -1,5 +1,6 @@
 import React from 'react';
 import PageHeader from './PageHeader';
+import AcoesPagina from './AcoesPagina';
 
 // Cabeçalho das páginas de Dados Educacionais no mesmo padrão das financeiras.
 // Os títulos dessas páginas são montados como texto único, por exemplo
@@ -21,10 +22,18 @@ export const separarTitulo = (texto) => {
   return { titulo, etiquetas };
 };
 
-const TituloConsultaEducacional = ({ texto, area, acoes = null }) => {
+// ficha: chave da ficha técnica; as ações padrão (Copiar link · Ficha técnica · Como citar) vêm sozinhas
+const TituloConsultaEducacional = ({ texto, area, ficha, acoes = null }) => {
   if (!texto) return null;
   const { titulo, etiquetas } = separarTitulo(texto);
-  return <PageHeader caminho={`Dados educacionais  ›  ${area}`} titulo={titulo} etiquetas={etiquetas} acoes={acoes} />;
+  return (
+    <PageHeader
+      caminho={`Dados educacionais  ›  ${area}`}
+      titulo={titulo}
+      etiquetas={etiquetas}
+      acoes={<AcoesPagina ficha={ficha} tituloFicha={area} citacao={texto} antes={acoes} />}
+    />
+  );
 };
 
 export default TituloConsultaEducacional;

@@ -9,11 +9,14 @@ import { fetchData } from '../../../../../../services/apiService.jsx';
 import { municipios } from '../../../../../../utils/municipios.mapping.jsx';
 import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import SummaryCards from '../tables/SummaryCards';
-import BotaoCopiarLink from '../../../../../common/BotaoCopiarLink';
 import ResumoEmTexto from './ResumoEmTexto';
+import CartaoMunicipio from './CartaoMunicipio';
+import MunicipiosParecidos, { municipiosParecidos } from './MunicipiosParecidos';
 import { registrarRecente } from '../../../../../../utils/municipiosRecentes';
 import { ANO_FINAL, PERIODOS, PERIODO_PADRAO, SECOES, agruparPorAno, slugTerritorio } from './perfilComum';
 import { Regioes } from '../../../../../../utils/municipios.mapping.jsx';
+import AcoesPagina from '../../../../../common/AcoesPagina';
+import { ANO_PADRAO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 
 // Perfil do município: os principais números de todas as tabelas financeiras numa
 // página só, reaproveitando os cards de resumo de cada tabela. Para quem não é da
@@ -213,6 +216,14 @@ const MunicipalityProfilePage = () => {
           </div>
           <div className="flex w-full shrink-0 flex-col items-stretch gap-3 print:hidden sm:w-auto">
             {trocarMunicipio}
+            <CartaoMunicipio
+              nome={municipio.nomeMunicipio}
+              codigo={codigo}
+              territorio={municipio.territorioDesenvolvimento}
+              populacao={municipio.populacao}
+              secoes={secoesCarregadas}
+              pronto={['constitutionalLimitMde', 'expensesBasicEducationFundeb', 'municipalTaxesRevenues'].every((t) => secoesCarregadas[t])}
+            />
             <button
               type="button"
               onClick={() => window.print()}
@@ -221,7 +232,9 @@ const MunicipalityProfilePage = () => {
               <FaPrint aria-hidden="true" className="text-brand" />
               Imprimir ou salvar em PDF
             </button>
-            <BotaoCopiarLink sx={{ alignSelf: 'center' }} />
+            <div className="flex flex-wrap items-center justify-center gap-1">
+              <AcoesPagina ficha="perfilMunicipio" tituloFicha="Perfil do município" citacao={`Perfil financeiro da educação de ${municipio.nomeMunicipio}`} />
+            </div>
           </div>
         </header>
 
@@ -247,6 +260,8 @@ const MunicipalityProfilePage = () => {
 
         <ResumoEmTexto nome={municipio.nomeMunicipio} secoes={secoesCarregadas} />
 
+        <MunicipiosParecidos codigo={codigo} />
+
         {SECOES.map((secao) => (
           <div key={secao.titulo} className="mb-6">
             <h2 className="mb-5 border-b border-line pb-2 text-xl font-semibold text-ink print:break-after-avoid">{secao.titulo}</h2>
@@ -258,7 +273,7 @@ const MunicipalityProfilePage = () => {
 
         <div className="mt-4 flex flex-wrap gap-3 print:hidden">
           <Link
-            to={`/comparar?tabela=constitutionalLimitMde&ano=2023&municipios=${codigo}`}
+            to={`/comparar?tabela=constitutionalLimitMde&ano=${ANO_PADRAO_MUNICIPAL}&municipios=${[codigo, ...municipiosParecidos(codigo, 3).map((p) => p.codigo)].join(',')}`}
             className="rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             Comparar municípios

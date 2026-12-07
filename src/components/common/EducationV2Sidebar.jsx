@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FaArrowLeft, FaBars, FaTimes } from 'react-icons/fa';
+import { FaArrowLeft, FaBars, FaTimes, FaSearch, FaDollarSign } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@mui/material';
 import { Select } from '../ui';
@@ -12,6 +12,9 @@ import {
 import { useEducationV2Filters } from '../../contexts/EducationV2FilterContext';
 import { getCatalogo, getIndicadores } from '../../services/educacaoV2Service';
 import { MOTIVO_MUNICIPIO_SELECIONADO } from '../ui/Select';
+import BotaoFiltrosCelular from './BotaoFiltrosCelular';
+import { abrirBuscaGlobal } from './BuscaGlobal';
+import { CATEGORIAS_EDUCACAO } from './EducationCategorySidebar';
 
 /**
  * Sidebar de filtros da página basica-v2.
@@ -27,7 +30,8 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
   const [indicadores, setIndicadores] = useState([]);
   const [recortes, setRecortes] = useState([]);
   const [carregandoCatalogo, setCarregandoCatalogo] = useState(false);
-  const [erroCatalogo, setErroCatalogo] = useState(null);
+  const [erroCatalogo, setErroCatalogoLocal] = useState(null);
+  const setErroCatalogo = (e) => { setErroCatalogoLocal(e); filters.setErroCatalogo(e); };
 
   useEffect(() => {
     getIndicadores()
@@ -177,6 +181,7 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
 
   const selecionarDim1 = (opcao) => {
     setDim1(opcao);
+    filters.setD1(opcao ? opcao.value : '');
     setDim2(null);
     // sem dimensão escolhida, cai no total do indicador
     aplicarRecorte(opcao ? opcao.recorte : recorteTotal);
@@ -185,11 +190,41 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
   // Ao carregar o catálogo (ou trocar de indicador) sem dimensão escolhida,
   // mostra o total do indicador por padrão
   useEffect(() => {
-    if (!carregandoCatalogo && !dim1 && recorteTotal) {
+    if (!carregandoCatalogo && !dim1 && recorteTotal && !filters.pedidoInicial) {
       aplicarRecorte(recorteTotal);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recorteTotal, carregandoCatalogo]);
+
+  // Consulta vinda do endereço (link copiado, voltar): aplica recorte, dimensões,
+  // era e anos quando o catálogo do indicador chega
+  useEffect(() => {
+    const ped = filters.pedidoInicial;
+    if (!ped || carregandoCatalogo || !recortes.length) return;
+    filters.setPedidoInicial(null);
+    const r = recortes.find((x) => x.recorte === ped.recorte);
+    if (!r) {
+      if (recorteTotal) aplicarRecorte(recorteTotal);
+      return;
+    }
+    if (r.recorte !== 'total') {
+      const nome1 = ped.d1 || r.dimensoes[0].nome;
+      const o1 = opcoesDim1.flatMap((g) => g.options).find((o) => o.value === nome1) || null;
+      setDim1(o1);
+      filters.setD1(o1 ? o1.value : '');
+      if (r.dimensoes.length === 2 && r.tipoSerie !== 'quebrada') {
+        const outra = r.dimensoes.find((d) => d.nome !== nome1) || r.dimensoes[1];
+        setDim2({ value: outra.nome, label: outra.label + sufixoAlcance(r), recorte: r });
+      }
+    }
+    filters.setRecorte(r);
+    filters.setEra(ped.era || '');
+    const ini = Math.max(ped.anoInicial ?? r.anoMin, r.anoMin);
+    const fim = Math.min(ped.anoFinal ?? r.anoMax, r.anoMax);
+    filters.setStartYear(ini <= fim ? ini : r.anoMin);
+    filters.setEndYear(ini <= fim ? fim : r.anoMax);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recortes, carregandoCatalogo]);
 
   const selecionarDim2 = (opcao) => {
     setDim2(opcao);
@@ -317,6 +352,7 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
 
   const limparFiltros = () => {
     filters.setIndicador('matriculas');
+    filters.setD1('');
     setDim1(null);
     setDim2(null);
     filters.setRecorte(null);
@@ -332,9 +368,16 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
 
   return (
     <>
+      <BotaoFiltrosCelular
+        aberto={isOpen}
+        onClick={() => setIsOpen(true)}
+        ativos={[filters.city, filters.territory, filters.faixaPopulacional, filters.aglomerado, filters.gerencia, dim1].filter(Boolean).length}
+      />
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed top-4 left-4 z-50 p-2 bg-gray-800 text-white rounded-lg shadow-lg hover:bg-gray-700 transition-colors ${isOpen ? 'hidden' : ''}`}
+        aria-label="Abrir menu de filtros"
+        aria-expanded={isOpen}
+        className={`fixed top-4 left-4 z-50 p-2 bg-ink text-white rounded-lg shadow-lg hover:bg-brand-dark transition-colors ${isOpen ? 'hidden' : 'hidden md:block'}`}
       >
         <FaBars />
       </button>
@@ -343,15 +386,25 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
         className={`${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } fixed left-0 top-0 h-screen overflow-y-auto transition-transform duration-300 ease-in-out z-40 shadow-lg sidebar-scroll`}
-        style={{ width: isOpen ? '20rem' : '4rem', backgroundColor: '#E8E4E3' }}
+        aria-label="Menu de filtros"
+        style={{ width: isOpen ? '20rem' : '4rem', backgroundColor: '#FFFFFF', borderRight: '1px solid #E7DED6' }}
       >
-        <div className="relative p-3 pt-12 border-b border-gray-200">
+        <div className="relative p-3 pt-12 border-b border-line">
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="absolute top-3 right-3 z-50 p-2 bg-gray-800 text-white rounded-lg shadow-lg hover:bg-gray-700 transition-colors"
-            aria-label="Fechar sidebar"
+            className="absolute top-3 right-3 z-50 p-2 bg-ink text-white rounded-lg shadow-lg hover:bg-brand-dark transition-colors"
+            aria-label="Fechar menu de filtros"
           >
             <FaTimes />
+          </button>
+          <button
+            type="button"
+            onClick={abrirBuscaGlobal}
+            className="absolute top-3 right-14 z-50 rounded-lg border border-line bg-white p-2 text-ink transition-colors hover:border-brand hover:bg-areia"
+            aria-label="Buscar município, tabela ou termo (Ctrl+K)"
+            title="Buscar município, tabela ou termo (Ctrl+K)"
+          >
+            <FaSearch aria-hidden="true" />
           </button>
           <div className="flex items-center mt-0 mb-2">
             <Link to="/" className="flex items-center">
@@ -370,11 +423,25 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
         </div>
 
         <nav className="p-3 space-y-3">
-          <div>
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-              Educação Básica (v2)
-            </h3>
-          </div>
+          <nav aria-label="Categorias de dados educacionais">
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F6F3F2] p-1">
+              {CATEGORIAS_EDUCACAO.map((categoria) => {
+                const ativa = categoria.id === 'basica';
+                return (
+                  <Link
+                    key={categoria.id}
+                    to={categoria.path}
+                    aria-current={ativa ? 'page' : undefined}
+                    className={`rounded-lg px-2 py-2 text-center text-xs leading-tight transition-colors duration-150 ${
+                      ativa ? 'bg-white font-semibold text-ink shadow-sm' : 'font-medium text-muted hover:bg-white/60 hover:text-ink'
+                    }`}
+                  >
+                    {categoria.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
 
           {erroCatalogo && (
             <p className="text-xs text-red-600">{erroCatalogo}</p>
@@ -393,6 +460,7 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
               }
               onChange={(opcao) => {
                 filters.setIndicador(opcao.value);
+                filters.setD1('');
                 setDim1(null);
                 setDim2(null);
                 aplicarRecorte(null);
@@ -524,6 +592,7 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
                   }
                   options={aglomeradoOptions}
                   placeholder="AG"
+                  fullWidth
                   size="xxs"
                   isClearable
                   disabled={otherLocalityDisabled}
@@ -539,6 +608,7 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
                   }
                   options={gerenciaOptions}
                   placeholder="GRE"
+                  fullWidth
                   size="xxs"
                   isClearable
                   disabled={otherLocalityDisabled}
@@ -572,11 +642,11 @@ const EducationV2Sidebar = ({ isOpen, setIsOpen }) => {
               Alternar para
             </h3>
             <button
-              onClick={() => navigate('/dados-educacionais/basica')}
-              className="w-full flex items-center px-2 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 text-gray-700 hover:bg-green-100 hover:text-green-700"
+              onClick={() => navigate('/dados-financeiros')}
+              className="w-full flex items-center px-2 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 text-gray-700 hover:bg-orange-100 hover:text-orange-700"
             >
-              <FaArrowLeft className="mr-2 text-sm flex-shrink-0" />
-              <span>Educação Básica (atual)</span>
+              <FaDollarSign className="mr-2 text-sm flex-shrink-0" />
+              <span>Dados Financeiros</span>
             </button>
           </div>
         </nav>

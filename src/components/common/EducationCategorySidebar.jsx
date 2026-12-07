@@ -22,6 +22,14 @@ import BotaoFiltrosCelular from './BotaoFiltrosCelular';
 import { abrirBuscaGlobal } from './BuscaGlobal';
 import { FaSearch as FaSearchBusca } from 'react-icons/fa';
 
+// Abas das categorias educacionais (também usadas pela lateral da Educação básica)
+export const CATEGORIAS_EDUCACAO = [
+  { id: "basica", label: "Educação Básica", path: "/dados-educacionais/basica" },
+  { id: "condicoes", label: "Condições de Oferta", path: "/dados-educacionais/condicoes-de-oferta" },
+  { id: "superior", label: "Educação Superior", path: "/dados-educacionais/superior" },
+  { id: "taxas", label: "Indicadores", path: "/dados-educacionais/taxas" },
+];
+
 const EducationCategorySidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -55,24 +63,7 @@ const EducationCategorySidebar = () => {
 
   const currentCategory = getCurrentCategory();
 
-  const categories = [
-    {
-      id: "basica",
-      label: "Educação Básica",
-      path: "/dados-educacionais/basica",
-    },
-    {
-      id: "condicoes",
-      label: "Condições de Oferta",
-      path: "/dados-educacionais/condicoes-de-oferta",
-    },
-    {
-      id: "superior",
-      label: "Educação Superior",
-      path: "/dados-educacionais/superior",
-    },
-    { id: "taxas", label: "Indicadores", path: "/dados-educacionais/taxas" },
-  ];
+  const categories = CATEGORIAS_EDUCACAO;
 
   // Mapear filtros por categoria
   const filtersByCategory = {
