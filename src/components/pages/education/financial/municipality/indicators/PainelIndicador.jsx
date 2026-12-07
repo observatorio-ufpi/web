@@ -106,8 +106,8 @@ const posicao = (valoresPorMun, cod, ano) => {
 };
 
 // Todos os municípios (ou só os do grupo) de um ano, em ordem; mapa do mesmo ano.
-const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filtros, permiteNegativo }) => {
-  const [ano, setAno] = useState(anos[anos.length - 1]);
+const ListaEMapa = ({ valores, anos, cod, comparados, minimo, fmt, mediana, filtros, permiteNegativo, anoPadrao }) => {
+  const [ano, setAno] = useState(anoPadrao && anos.includes(anoPadrao) ? anoPadrao : anos[anos.length - 1]);
   const [mostrarMapa, setMostrarMapa] = useState(false);
   const [tocando, setTocando] = useState(false);
   useEffect(() => { if (!anos.includes(ano)) setAno(anos[anos.length - 1]); }, [anos, ano]);
@@ -321,8 +321,11 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
   if (!pontos.length) return <p className="text-sm text-muted">Sem dados deste indicador para o período escolhido.</p>;
 
   const nMax = Math.max(...pontos.map((p) => p.n));
-  const anosPoucos = pontos.filter((p) => p.n < nMax * 0.5);
-  const ult = pontos[pontos.length - 1];
+  // ano parcial (ex.: 2025 com só parte dos municípios carregada): fica no gráfico, com
+  // aviso, mas a frase e os cartões resumem o último ano com dados de quase todos
+  const anosPoucos = pontos.filter((p) => p.n < nMax * 0.8);
+  const completos = pontos.filter((p) => p.n >= nMax * 0.8);
+  const ult = completos[completos.length - 1] || pontos[pontos.length - 1];
   const nome = cod ? nomeDe(cod) : null;
   const temGrupo = !cod && pontos.some((p) => typeof p.grupo === 'number');
   const chaveDestaque = cod ? 'municipio' : temGrupo ? 'grupo' : 'mediana';
@@ -342,7 +345,7 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
   if (cod && typeof ult.municipio === 'number') {
     const pos = posicao(dados.todos, cod, Number(ult.ano));
     frase = `Em ${ult.ano}, ${nome} teve ${fmt.valor(ult.municipio)}, ${ult.municipio >= ult.mediana ? 'acima' : 'abaixo'} da mediana do Piauí (${fmt.valor(ult.mediana)}).`;
-    frase += fraseVariacao(variacaoSerie(pontos, 'municipio'), 'o valor', fmt);
+    frase += fraseVariacao(variacaoSerie(completos, 'municipio'), 'o valor', fmt);
     cartoes = [
       { rotulo: `${nome} em ${ult.ano}`, valor: fmt.valor(ult.municipio), cor: cores.marca },
       { rotulo: `Mediana do Piauí em ${ult.ano}`, valor: fmt.valor(ult.mediana), detalhe: `metade dos municípios entre ${fmt.valor(ult.p25)} e ${fmt.valor(ult.p75)}` },
@@ -368,14 +371,14 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
     cartoes = [{ rotulo: `Mediana do Piauí em ${ult.ano}`, valor: fmt.valor(ult.mediana), detalhe: `${ult.n} municípios com valor` }];
   } else if (temGrupo) {
     frase = `Em ${ult.ano}, a mediana dos ${ult.nGrupo} ${nomeGrupo} foi ${fmt.valor(ult.grupo)}, ${ult.grupo >= ult.mediana ? 'acima' : 'abaixo'} da mediana do Piauí (${fmt.valor(ult.mediana)}).`;
-    frase += fraseVariacao(variacaoSerie(pontos, 'grupo'), 'a mediana do grupo', fmt);
+    frase += fraseVariacao(variacaoSerie(completos, 'grupo'), 'a mediana do grupo', fmt);
     cartoes = [
       { rotulo: `Mediana do grupo em ${ult.ano}`, valor: fmt.valor(ult.grupo), cor: COR_GRUPO, detalhe: `${ult.nGrupo} municípios` },
       { rotulo: `Mediana do Piauí em ${ult.ano}`, valor: fmt.valor(ult.mediana), detalhe: `metade entre ${fmt.valor(ult.p25)} e ${fmt.valor(ult.p75)}` },
     ];
   } else {
     frase = `Em ${ult.ano}, a mediana dos ${ult.n} municípios${cfg.ignorarZero ? ' com valor' : ''} do Piauí foi ${fmt.valor(ult.mediana)}; metade deles ficou entre ${fmt.valor(ult.p25)} e ${fmt.valor(ult.p75)}.`;
-    frase += fraseVariacao(variacaoSerie(pontos, 'mediana'), 'a mediana', fmt);
+    frase += fraseVariacao(variacaoSerie(completos, 'mediana'), 'a mediana', fmt);
     cartoes = [
       { rotulo: `Mediana do Piauí em ${ult.ano}`, valor: fmt.valor(ult.mediana), detalhe: `${ult.n} municípios${cfg.ignorarZero ? ' com valor' : ''}` },
       { rotulo: 'Metade do meio dos municípios', valor: `${fmt.valor(ult.p25)} a ${fmt.valor(ult.p75)}` },
@@ -393,7 +396,7 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
     cfg.notaPandemia && pontos.some((p) => p.ano === '2020' || p.ano === '2021')
       ? 'Em 2020 e 2021, a Emenda Constitucional 119/2022 afastou a responsabilização dos entes que, por causa da pandemia, não aplicaram o mínimo em MDE; a diferença deveria ser compensada até 2023.' : null,
     anosSemCalculo.length ? `O indicador não é calculado para ${anosSemCalculo.join(', ')}; esses anos ficam fora do gráfico.` : null,
-    anosPoucos.length ? `Atenção: em ${anosPoucos.map((p) => `${p.ano} só ${p.n} municípios têm valor`).join('; ')}. A mediana desses anos é pouco representativa.` : null,
+    anosPoucos.length ? `Dados parciais: em ${anosPoucos.map((p) => `${p.ano} só ${p.n} municípios têm valor`).join('; ')}. A mediana desses anos é pouco representativa; o resumo acima usa ${ult.ano}.` : null,
     cfg.ignorarZero ? 'Municípios com valor zero (que não receberam esse recurso) ficam de fora da mediana e da faixa.' : null,
     reais ? 'Valores nominais, sem correção pela inflação.' : null,
   ].filter(Boolean);
@@ -499,7 +502,7 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
       </div>
       {notas.length > 0 && <div className="flex flex-col gap-1 text-xs text-muted">{notas.map((n) => <p key={n}><TextoGlossario>{n}</TextoGlossario></p>)}</div>}
       <div data-nao-exportar="sim" className="flex flex-col gap-3">
-        <ListaEMapa valores={dados.grupo || dados.todos} anos={anosLista} cod={cod} comparados={comps} minimo={cfg.minimo} permiteNegativo={cfg.permiteNegativo} fmt={fmt} filtros={filtros}
+        <ListaEMapa anoPadrao={ult.ano} valores={dados.grupo || dados.todos} anos={anosLista} cod={cod} comparados={comps} minimo={cfg.minimo} permiteNegativo={cfg.permiteNegativo} fmt={fmt} filtros={filtros}
           mediana={(ano) => pontos.find((p) => p.ano === String(ano))?.mediana} />
         <TabelaRecolhida cabecalho={cabTabela} linhas={linhasTabela} />
         {!embutido && <Exportar nomeArquivo={`opepi-${indicador}${cod ? `-${cod}` : ''}`} planilhas={planilhas} alvo={ref} />}
@@ -576,7 +579,9 @@ const PainelComposicao = ({ cfg, indicador, dados, cod, filtros, ano0, ano1 }) =
 
   const { gruposPI, gruposG, pilha } = calc;
   if (!pilha.length) return <p className="text-sm text-muted">Sem dados para o período escolhido.</p>;
-  const anoUlt = Number(pilha[pilha.length - 1].ano);
+  // último ano com dados de quase todos (ano parcial não vira o resumo)
+  const nMaxPilha = Math.max(...pilha.map((l) => l.n));
+  const anoUlt = Number((cod ? pilha[pilha.length - 1] : [...pilha].reverse().find((l) => l.n >= nMaxPilha * 0.8) || pilha[pilha.length - 1]).ano);
   const medianaDe = (mapa, ano) => estatisticas(Object.values(mapa).map((m) => m[ano]))?.mediana ?? null;
   const nomeDestaque = cod ? nomeDe(cod) : gruposG ? 'Mediana do grupo' : 'Mediana do Piauí';
   const barras = GRUPOS_COMPOSICAO.map((g) => ({

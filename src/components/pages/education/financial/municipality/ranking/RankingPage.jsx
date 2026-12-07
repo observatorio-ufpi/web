@@ -14,7 +14,7 @@ import MapaIndicador from './MapaIndicador';
 import { Exportar } from '../../painel/pecasPainel';
 import { lerMunicipioAtual } from '../../../../../../utils/municipioAtual';
 import { FaListOl, FaMapMarkedAlt } from 'react-icons/fa';
-import { ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
+import { ANO_FINAL_RREO_MUNICIPAL, ANO_PADRAO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 import AcoesPagina from '../../../../../common/AcoesPagina';
 
 // Ranking (lista ou mapa): os municípios com os maiores e os menores valores de um dado num ano,
@@ -46,7 +46,7 @@ const lerUrl = (search) => {
   const tabela = TABLE_MAPPINGS[p.get('tabela')] && TABELAS.some((t) => t.value === p.get('tabela')) ? p.get('tabela') : 'constitutionalLimitMde';
   const coluna = TABLE_MAPPINGS[tabela].map[p.get('coluna')] !== undefined ? p.get('coluna') : colunaPrincipal(tabela);
   const anoNum = Number(p.get('ano'));
-  const ano = anoNum >= ANO_MIN && anoNum <= ANO_MAX ? anoNum : ANO_MAX;
+  const ano = anoNum >= ANO_MIN && anoNum <= ANO_MAX ? anoNum : ANO_PADRAO_MUNICIPAL;
   const territorio = Object.values(Regioes).includes(p.get('territorio')) ? p.get('territorio') : '';
   const faixa = Object.values(FaixaPopulacional).includes(p.get('faixa')) ? p.get('faixa') : '';
   return { tabela, coluna, ano, territorio, faixa, porHab: p.get('porHab') === '1', mapa: p.get('ver') === 'mapa' };

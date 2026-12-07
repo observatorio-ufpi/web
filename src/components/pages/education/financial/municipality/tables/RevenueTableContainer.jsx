@@ -32,7 +32,7 @@ import { buildStyledWorkbook } from "../../../../../../utils/excelExportUtils.js
 import TechnicalSheetButton from "../../../../../common/TechnicalSheetButton.jsx";
 import { lerFiltrosMunicipaisDaUrl, filtrosMunicipaisParaUrl } from "../../../../../../utils/financialUrlFilters.js";
 import { lerMunicipioAtual } from '../../../../../../utils/municipioAtual';
-import { ANO_INICIAL_RREO, ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
+import { ANO_INICIAL_RREO, ANO_FINAL_RREO_MUNICIPAL, ANO_PADRAO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 import { municipios as municipiosMapa } from '../../../../../../utils/municipios.mapping';
 import { FONTE_EXPORTACAO } from '../../../../../../utils/exportStyle';
 import { ConteudoFicha } from '../../../../../common/fichasTecnicas';
@@ -327,8 +327,8 @@ function RevenueTableContainer() {
         tableType: 'ownRevenues',
         codigoMunicipio: codigo,
         nomeMunicipio: codigo ? municipiosMapa[codigo]?.nomeMunicipio : null,
-        anoInicial: codigo ? ANO_INICIAL_RREO : ANO_FINAL_RREO_MUNICIPAL,
-        anoFinal: ANO_FINAL_RREO_MUNICIPAL,
+        anoInicial: codigo ? ANO_INICIAL_RREO : ANO_PADRAO_MUNICIPAL,
+        anoFinal: codigo ? ANO_FINAL_RREO_MUNICIPAL : ANO_PADRAO_MUNICIPAL,
       });
     }
 

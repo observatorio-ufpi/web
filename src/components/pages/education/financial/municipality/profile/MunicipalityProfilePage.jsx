@@ -16,6 +16,7 @@ import { registrarRecente } from '../../../../../../utils/municipiosRecentes';
 import { ANO_FINAL, PERIODOS, PERIODO_PADRAO, SECOES, agruparPorAno, slugTerritorio } from './perfilComum';
 import { Regioes } from '../../../../../../utils/municipios.mapping.jsx';
 import AcoesPagina from '../../../../../common/AcoesPagina';
+import { ANO_PADRAO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 
 // Perfil do município: os principais números de todas as tabelas financeiras numa
 // página só, reaproveitando os cards de resumo de cada tabela. Para quem não é da
@@ -272,7 +273,7 @@ const MunicipalityProfilePage = () => {
 
         <div className="mt-4 flex flex-wrap gap-3 print:hidden">
           <Link
-            to={`/comparar?tabela=constitutionalLimitMde&ano=${ANO_FINAL}&municipios=${[codigo, ...municipiosParecidos(codigo, 3).map((p) => p.codigo)].join(',')}`}
+            to={`/comparar?tabela=constitutionalLimitMde&ano=${ANO_PADRAO_MUNICIPAL}&municipios=${[codigo, ...municipiosParecidos(codigo, 3).map((p) => p.codigo)].join(',')}`}
             className="rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             Comparar municípios

@@ -5,7 +5,7 @@ import { useSidebar } from '../layouts/FinancialLayout';
 import FilterComponent from '../helpers/TableFilters';
 import { lerFiltrosMunicipaisDaUrl } from '../../utils/financialUrlFilters';
 import { lerMunicipioAtual, salvarMunicipioAtual } from '../../utils/municipioAtual';
-import { ANO_FINAL_RREO_MUNICIPAL } from '../../utils/anosFinanceiros';
+import { ANO_FINAL_RREO_MUNICIPAL, ANO_PADRAO_MUNICIPAL } from '../../utils/anosFinanceiros';
 import BotaoFiltrosCelular from './BotaoFiltrosCelular';
 import { abrirBuscaGlobal } from './BuscaGlobal';
 import { FaSearch } from 'react-icons/fa';
@@ -30,9 +30,9 @@ const FinancialCategorySidebar = () => {
   const [selectedMunicipio, setSelectedMunicipio] = useState(municipioInicial);
   // /municipios sem filtros e sem município abre com todos os municípios no último ano
   const [anoInicial, setAnoInicial] = useState(
-    filtrosDaUrl?.anoInicial || (location.pathname === '/municipios' && !municipioInicial ? ANO_FINAL_RREO_MUNICIPAL : 2007)
+    filtrosDaUrl?.anoInicial || (location.pathname === '/municipios' && !municipioInicial ? ANO_PADRAO_MUNICIPAL : 2007)
   );
-  const [anoFinal, setAnoFinal] = useState(filtrosDaUrl?.anoFinal || 2025);
+  const [anoFinal, setAnoFinal] = useState(filtrosDaUrl?.anoFinal || (location.pathname === '/municipios' && !municipioInicial ? ANO_PADRAO_MUNICIPAL : ANO_FINAL_RREO_MUNICIPAL));
   const [selectedTableType, setSelectedTableType] = useState(filtrosDaUrl?.tableType || 'ownRevenues');
   const [selectedStateTableType, setSelectedStateTableType] = useState(() =>
     (location.pathname === '/estado' && new URLSearchParams(location.search).get('tabela')) || 'tabela1'

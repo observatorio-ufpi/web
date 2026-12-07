@@ -14,7 +14,7 @@ import { municipios } from '../../../../../../utils/municipios.mapping.jsx';
 import { cores } from '../../../../../../theme/tokens';
 import { tableOptions, TABLE_MAPPINGS } from '../tables/tableConfig.js';
 import { formatarMoedaCompacta } from '../tables/SummaryCards';
-import { ANO_FINAL_RREO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
+import { ANO_FINAL_RREO_MUNICIPAL, ANO_PADRAO_MUNICIPAL } from '../../../../../../utils/anosFinanceiros';
 import { lerMunicipioAtual } from '../../../../../../utils/municipioAtual';
 import { SEM_DADO } from '../../../../../../utils/semDado';
 import AcoesPagina from '../../../../../common/AcoesPagina';
@@ -56,7 +56,7 @@ const lerUrl = (search) => {
   const p = new URLSearchParams(search);
   const tabela = TABLE_MAPPINGS[p.get('tabela')] ? p.get('tabela') : 'constitutionalLimitMde';
   const anoNum = Number(p.get('ano'));
-  const ano = anoNum >= ANO_MIN && anoNum <= ANO_MAX ? anoNum : ANO_MAX;
+  const ano = anoNum >= ANO_MIN && anoNum <= ANO_MAX ? anoNum : ANO_PADRAO_MUNICIPAL;
   // sem municípios no endereço, começa com o último escolhido nas outras seções
   const lista = (p.has('municipios') ? p.get('municipios').split(',') : [lerMunicipioAtual()]).filter((c) => c && municipios[c]).slice(0, MAX_MUNICIPIOS);
   const colunas = Object.keys(TABLE_MAPPINGS[tabela].map);
