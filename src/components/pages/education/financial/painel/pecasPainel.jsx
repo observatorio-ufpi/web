@@ -93,19 +93,19 @@ export const passoRedondo = (amplitude) => {
 
 // ---------------- peças visuais ----------------
 
+// Números-chave numa linha discreta (rótulo pequeno, valor em negrito), sem caixas
 export const Cartoes = ({ itens }) => (
-  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+  <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
     {itens.map((c) => (
-      <div key={c.rotulo} className="border border-line rounded-lg px-3 py-2.5 flex flex-col gap-0.5 min-w-0">
-        <span className="text-xs text-muted leading-snug">{c.rotulo}</span>
-        <span className="inline-flex items-center gap-1.5 text-xl font-bold tabular-nums leading-tight break-words" style={{ color: c.cor || cores.tinta }}>
-          {c.cumpriu && <CheckAnimado className="h-5 w-5 shrink-0" />}
+      <div key={c.rotulo} className="min-w-0" title={c.detalhe || undefined}>
+        <dt className="text-xs text-muted leading-snug">{c.rotulo}</dt>
+        <dd className="m-0 inline-flex items-center gap-1 font-semibold tabular-nums" style={{ color: c.cor || cores.tinta }}>
+          {c.cumpriu && <CheckAnimado className="h-4 w-4 shrink-0" />}
           {c.valor}
-        </span>
-        {c.detalhe && <span className="text-xs text-muted leading-snug">{c.detalhe}</span>}
+        </dd>
       </div>
     ))}
-  </div>
+  </dl>
 );
 
 export const Legenda = ({ itens }) => (
@@ -210,13 +210,15 @@ export const TabelaRecolhida = ({ cabecalho, linhas, rotulo = 'Ver os dados em t
     </div>
   </details>
 );
-export const Cabecalho = ({ cfg, frase, nivel = 3 }) => {
+// recorte: "Parnaíba · 2007–2025" (fica dentro do painel para sair também na imagem baixada)
+export const Cabecalho = ({ cfg, frase, recorte, nivel = 2 }) => {
   const Titulo = `h${nivel}`;
   return (
-    <div className="flex flex-col gap-1.5">
-      <Titulo className={`${nivel === 3 ? 'text-lg' : 'text-base'} font-bold text-ink leading-tight`}>{cfg.titulo}</Titulo>
-      <p className="text-sm text-muted"><TextoGlossario>{cfg.oQueE}</TextoGlossario></p>
-      {frase && <p className="text-[15px] text-ink leading-relaxed mt-1"><TextoGlossario>{frase}</TextoGlossario></p>}
+    <div className="flex flex-col gap-1">
+      <Titulo className={`${nivel === 2 ? 'text-lg' : 'text-[15px]'} font-semibold text-ink leading-tight`}>{cfg.titulo}</Titulo>
+      {recorte && <p className="text-[13px] text-muted">{recorte}</p>}
+      <p className="text-[13px] text-muted"><TextoGlossario>{cfg.oQueE}</TextoGlossario></p>
+      {frase && <p className="mt-1 text-sm text-texto leading-relaxed"><TextoGlossario>{frase}</TextoGlossario></p>}
     </div>
   );
 };

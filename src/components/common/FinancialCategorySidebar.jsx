@@ -6,6 +6,7 @@ import FilterComponent from '../helpers/TableFilters';
 import { lerFiltrosMunicipaisDaUrl } from '../../utils/financialUrlFilters';
 import { lerMunicipioAtual, salvarMunicipioAtual } from '../../utils/municipioAtual';
 import { ANO_FINAL_RREO_MUNICIPAL, ANO_PADRAO_MUNICIPAL } from '../../utils/anosFinanceiros';
+import { indicadorMunicipal, indicadorEstadual } from '../../utils/opcoesIndicadores';
 import BotaoFiltrosCelular from './BotaoFiltrosCelular';
 import { abrirBuscaGlobal } from './BuscaGlobal';
 import { FaSearch } from 'react-icons/fa';
@@ -17,11 +18,13 @@ const FinancialCategorySidebar = () => {
 
   // Se a página abriu por um link com filtros (/municipios?tabela=...), a sidebar
   // já mostra esses filtros preenchidos — quem aplica a consulta é o RevenueTableContainer.
-  // Em /indicadores vale o mesmo: o endereço guarda a consulta (ChartContainer).
-  // Em /indicadores-estaduais o endereço guarda só o período (StateIndicatorsContainer).
-  const paginaMunicipal = ['/municipios', '/indicadores'].includes(location.pathname);
+  // Nos indicadores em desenvolvimento vale o mesmo: o endereço guarda a consulta
+  // (a do Estado guarda só o período). Os oficiais, no layout anterior, não usam o endereço.
+  const DEV_MUNICIPAIS = '/desenvolvimento/indicadores';
+  const DEV_ESTADUAIS = '/desenvolvimento/indicadores-estaduais';
+  const paginaMunicipal = ['/municipios', '/indicadores', DEV_MUNICIPAIS].includes(location.pathname);
   const [filtrosDaUrl] = useState(() =>
-    paginaMunicipal || ['/indicadores-estaduais', '/estado'].includes(location.pathname) ? lerFiltrosMunicipaisDaUrl(location.search) : null
+    paginaMunicipal || [DEV_ESTADUAIS, '/estado'].includes(location.pathname) ? lerFiltrosMunicipaisDaUrl(location.search) : null
   );
 
   // Estados para os filtros. Sem filtros no endereço, propõe o último município
@@ -42,6 +45,13 @@ const FinancialCategorySidebar = () => {
   const [selectedMunicipalIndicatorType, setSelectedMunicipalIndicatorType] = useState('financasPublicas');
   const [selectedMunicipalSubIndicatorType, setSelectedMunicipalSubIndicatorType] = useState('composicaoReceitas');
 
+  // Nos indicadores em desenvolvimento, o indicador escolhido vem do endereço
+  const naDevMunicipal = location.pathname === DEV_MUNICIPAIS;
+  const naDevEstadual = location.pathname === DEV_ESTADUAIS;
+  const indicadorDaUrl = new URLSearchParams(location.search).get('indicador');
+  const devMunicipal = (naDevMunicipal && indicadorMunicipal(indicadorDaUrl)?.grupo) || null;
+  const devEstadual = (naDevEstadual && indicadorEstadual(indicadorDaUrl)?.grupo) || null;
+
   const handleVoltar = () => {
     navigate('/');
   };
@@ -56,6 +66,7 @@ const FinancialCategorySidebar = () => {
     if (location.pathname === '/estado') return 'estado';
     if (location.pathname === '/indicadores') return 'indicadores';
     if (location.pathname === '/indicadores-estaduais') return 'indicadores-estaduais';
+    if (location.pathname.startsWith('/desenvolvimento/')) return 'desenvolvimento';
     if (location.pathname === '/comparar') return 'comparar';
     if (location.pathname === '/ranking') return 'ranking';
     return 'municipios';
@@ -74,7 +85,7 @@ const FinancialCategorySidebar = () => {
   const handleFilterChange = (filters) => {
     setFiltrosAtivos(contarFiltros(filters));
     // lembra o município escolhido para as outras seções (tabelas, indicadores, ranking, comparação)
-    if (['municipios', 'indicadores'].includes(getCurrentCategory())) salvarMunicipioAtual(filters.codigoMunicipio || null);
+    if (['municipios', 'indicadores'].includes(getCurrentCategory()) || naDevMunicipal) salvarMunicipioAtual(filters.codigoMunicipio || null);
     setSelectedMunicipio(filters.codigoMunicipio);
     setAnoInicial(filters.anoInicial);
     setAnoFinal(filters.anoFinal);
@@ -113,7 +124,8 @@ const FinancialCategorySidebar = () => {
     { id: 'indicadores', label: 'Indicadores municipais', path: '/indicadores' },
     { id: 'indicadores-estaduais', label: 'Indicadores estaduais', path: '/indicadores-estaduais' },
     { id: 'comparar', label: 'Comparar municípios', path: '/comparar' },
-    { id: 'ranking', label: 'Ranking', path: '/ranking' }
+    { id: 'ranking', label: 'Ranking', path: '/ranking' },
+    { id: 'desenvolvimento', label: 'Indicadores (em desenvolvimento)', path: DEV_MUNICIPAIS, largura: 'col-span-2' }
   ];
 
   return (
@@ -189,7 +201,7 @@ const FinancialCategorySidebar = () => {
                     key={categoria.id}
                     to={categoria.path}
                     aria-current={ativa ? 'page' : undefined}
-                    className={`rounded-lg px-2 py-2 text-center text-xs leading-tight transition-colors duration-150 ${
+                    className={`${categoria.largura || ''} rounded-lg px-2 py-2 text-center text-xs leading-tight transition-colors duration-150 ${
                       ativa
                         ? 'bg-white font-semibold text-ink shadow-sm'
                         : 'font-medium text-muted hover:bg-white/60 hover:text-ink'
@@ -220,18 +232,18 @@ const FinancialCategorySidebar = () => {
               gerenciaRegionalMunicipio={filtrosDaUrl?.gerenciaRegionalMunicipio || ""}
               anoInicial={anoInicial}
               anoFinal={anoFinal}
-              filtersExpanded={currentCategory === 'municipios' || currentCategory === 'indicadores'}
+              filtersExpanded={currentCategory === 'municipios' || currentCategory === 'indicadores' || naDevMunicipal}
               showTableTypeFilter={currentCategory === 'municipios'}
               selectedTableType={selectedTableType}
               showStateTableTypeFilter={currentCategory === 'estado'}
               selectedStateTableType={selectedStateTableType}
-              showStateIndicatorTypeFilter={false /* o indicador estadual também é escolhido no catálogo da página */}
-              selectedStateIndicatorType={selectedStateIndicatorType}
-              selectedStateSubIndicatorType={selectedStateSubIndicatorType}
-              showMunicipalIndicatorTypeFilter={false /* o indicador é escolhido no catálogo da página */}
-              selectedMunicipalIndicatorType={selectedMunicipalIndicatorType}
-              selectedMunicipalSubIndicatorType={selectedMunicipalSubIndicatorType}
-              showMunicipioFilters={currentCategory === 'municipios' || currentCategory === 'indicadores'}
+              showStateIndicatorTypeFilter={currentCategory === 'indicadores-estaduais' || naDevEstadual}
+              selectedStateIndicatorType={devEstadual || selectedStateIndicatorType}
+              selectedStateSubIndicatorType={devEstadual ? indicadorDaUrl : selectedStateSubIndicatorType}
+              showMunicipalIndicatorTypeFilter={currentCategory === 'indicadores' || naDevMunicipal}
+              selectedMunicipalIndicatorType={devMunicipal || selectedMunicipalIndicatorType}
+              selectedMunicipalSubIndicatorType={devMunicipal ? indicadorDaUrl : selectedMunicipalSubIndicatorType}
+              showMunicipioFilters={currentCategory === 'municipios' || currentCategory === 'indicadores' || naDevMunicipal}
             />
           </div>
           )}

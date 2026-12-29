@@ -98,7 +98,7 @@ const MunicipiosParecidos = ({ codigo }) => {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            to={`/indicadores?indicador=aplicacaoMde&municipio=${codigo}&comparar=${tresParaComparar.join(',')}`}
+            to={`/desenvolvimento/indicadores?indicador=aplicacaoMde&municipio=${codigo}&comparar=${tresParaComparar.join(',')}`}
             className="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
             Comparar nos indicadores

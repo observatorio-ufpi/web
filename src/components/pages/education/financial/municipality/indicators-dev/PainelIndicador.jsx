@@ -59,7 +59,7 @@ const PARTES_COMPOSICAO = {
 const IMPOSTOS_PROPRIOS = ['iptu', 'iss', 'itbi', 'irrf'];
 const CFG_PROPRIOS = {
   tipo: 'serie',
-  titulo: 'Peso dos impostos próprios ao longo do tempo',
+  titulo: 'Participação da receita de impostos próprios, ano a ano',
   oQueE: 'IPTU, ITBI, ISS e IRRF somados, em % da receita de impostos e transferências. Quanto maior, menos o município depende de repasses.',
   unidade: 'pct',
 };
@@ -229,7 +229,7 @@ const Comparar = ({ cod, comparados, onComparar }) => {
 
 // ---------------- painel ----------------
 
-const PainelIndicador = ({ indicador, filtros, comparados = [], onComparar }) => {
+const PainelIndicador = ({ indicador, filtros, recorte, comparados = [], onComparar }) => {
   const cfg = INDICADORES[indicador];
   const ano0 = Math.max(Number(filtros.anoInicial) || 2007, cfg?.desde || 0);
   const ano1 = Number(filtros.anoFinal) || ano0;
@@ -286,13 +286,13 @@ const PainelIndicador = ({ indicador, filtros, comparados = [], onComparar }) =>
     );
   }
   return cfg.tipo === 'serie'
-    ? <PainelSerie cfg={cfg} indicador={indicador} dados={estado.dados} cod={cod} comparados={comparados} onComparar={onComparar} filtros={filtros} ano0={ano0} ano1={ano1} />
-    : <PainelComposicao cfg={cfg} indicador={indicador} dados={estado.dados} cod={cod} filtros={filtros} ano0={ano0} ano1={ano1} />;
+    ? <PainelSerie recorte={recorte} cfg={cfg} indicador={indicador} dados={estado.dados} cod={cod} comparados={comparados} onComparar={onComparar} filtros={filtros} ano0={ano0} ano1={ano1} />
+    : <PainelComposicao recorte={recorte} cfg={cfg} indicador={indicador} dados={estado.dados} cod={cod} filtros={filtros} ano0={ano0} ano1={ano1} />;
 };
 
 // ---------- série (um valor por município e ano) ----------
 
-const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, filtros, ano0, ano1, embutido = false }) => {
+const PainelSerie = ({ recorte, cfg, indicador, dados, cod, comparados = [], onComparar, filtros, ano0, ano1, embutido = false }) => {
   const ref = useRef(null);
   const fmt = formatos(cfg.unidade);
   const nomeGrupo = descricaoGrupo(filtros);
@@ -476,7 +476,7 @@ const PainelSerie = ({ cfg, indicador, dados, cod, comparados = [], onComparar, 
   const Caixa = embutido ? 'div' : 'section';
   return (
     <Caixa ref={ref} className={embutido ? 'flex flex-col gap-4 pt-4 border-t border-line' : 'bg-white border border-line rounded-xl p-4 sm:p-5 flex flex-col gap-4'} aria-label={cfg.titulo}>
-      <Cabecalho cfg={cfg} frase={frase} nivel={embutido ? 4 : 3} />
+      <Cabecalho cfg={cfg} frase={frase} recorte={recorte} nivel={embutido ? 3 : 2} />
       {!embutido && <Cartoes itens={cartoes} />}
       {!embutido && <div data-nao-exportar="sim"><Comparar cod={cod} comparados={comps} onComparar={onComparar} /></div>}
       <Legenda itens={legenda} />
@@ -554,7 +554,7 @@ const somarGrupos = (partes, chaves) => {
   return saida;
 };
 
-const PainelComposicao = ({ cfg, indicador, dados, cod, filtros, ano0, ano1 }) => {
+const PainelComposicao = ({ recorte, cfg, indicador, dados, cod, filtros, ano0, ano1 }) => {
   const ref = useRef(null);
   const nomeGrupoTxt = dados.partesGrupo ? descricaoGrupo(filtros) : null;
   const calc = useMemo(() => {
@@ -621,10 +621,10 @@ const PainelComposicao = ({ cfg, indicador, dados, cod, filtros, ano0, ano1 }) =
 
   return (
     <section ref={ref} className="bg-white border border-line rounded-xl p-4 sm:p-5 flex flex-col gap-4" aria-label={cfg.titulo}>
-      <Cabecalho cfg={cfg} frase={frase} />
+      <Cabecalho cfg={cfg} frase={frase} recorte={recorte} />
       <Cartoes itens={cartoes} />
       <div className="flex flex-col gap-2">
-        <h4 className="text-base font-bold text-ink">Em {anoUlt}, fonte por fonte</h4>
+        <h3 className="text-[15px] font-semibold text-ink">Em {anoUlt}, fonte por fonte</h3>
         <Legenda itens={[{ tipo: 'quadrado', cor: corDestaque, rotulo: nomeDestaque }, ...(compararPI ? [{ tipo: 'quadrado', cor: cores.areiaEscura, rotulo: 'Mediana do Piauí' }] : [])]} />
         <div role="img" aria-label={frase} style={{ width: '100%', height: Math.max(200, barras.length * (compararPI ? 46 : 34) + 30) }}>
           <ResponsiveContainer>

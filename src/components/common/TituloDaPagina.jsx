@@ -16,6 +16,8 @@ const TITULOS_POR_ROTA = {
   '/estado': 'Dados financeiros do Estado',
   '/indicadores': 'Indicadores financeiros dos municípios',
   '/indicadores-estaduais': 'Indicadores financeiros do Estado',
+  '/desenvolvimento/indicadores': 'Indicadores dos municípios (em desenvolvimento)',
+  '/desenvolvimento/indicadores-estaduais': 'Indicadores do Estado (em desenvolvimento)',
   '/comparar': 'Comparar municípios',
   '/ranking': 'Ranking dos dados financeiros dos municípios',
   '/historia': 'Para onde vai o dinheiro da educação no Piauí',
