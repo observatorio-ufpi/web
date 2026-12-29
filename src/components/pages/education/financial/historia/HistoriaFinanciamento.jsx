@@ -191,7 +191,7 @@ const HistoriaFinanciamento = () => {
                     {dp ? <TextoGlossario>{p.frase(dp)}</TextoGlossario> : carregando ? 'Calculando os números…' : 'Os números deste passo não puderam ser carregados agora.'}
                   </p>
                   {p.painel && (
-                    <Link to={`/indicadores?indicador=${p.painel}`} className="mt-4 inline-block text-sm font-semibold text-brand hover:text-brand-dark">
+                    <Link to={`/desenvolvimento/indicadores?indicador=${p.painel}`} className="mt-4 inline-block text-sm font-semibold text-brand hover:text-brand-dark">
                       Ver este indicador no painel, município por município →
                     </Link>
                   )}

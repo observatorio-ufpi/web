@@ -30,6 +30,7 @@ const MunicipalFinancialPage = lazy(() => import("./components/pages/education/f
 const StateFinancialPage = lazy(() => import("./components/pages/education/financial/StateFinancialPage.jsx"));
 const MunicipalIndicatorsPage = lazy(() => import("./components/pages/education/financial/MunicipalIndicatorsPage.jsx"));
 const StateIndicatorsPage = lazy(() => import("./components/pages/education/financial/StateIndicatorsPage.jsx"));
+const IndicadoresDevPage = lazy(() => import("./components/pages/education/financial/IndicadoresDevPage.jsx"));
 const FinancialDataSelection = lazy(() => import("./components/navigation/FinancialDataSelection.jsx"));
 const EducationSelection = lazy(() => import("./components/navigation/EducationSelection.jsx"));
 const BasicEducationPage = lazy(() => import("./components/pages/education/basic/BasicEducationPage.jsx"));
@@ -130,6 +131,9 @@ function App() {
             <Route path="estado" element={<StateFinancialPage />} />
             <Route path="indicadores" element={<MunicipalIndicatorsPage />} />
             <Route path="indicadores-estaduais" element={<StateIndicatorsPage />} />
+            {/* layout novo dos indicadores, em análise pela equipe */}
+            <Route path="desenvolvimento/indicadores" element={<IndicadoresDevPage escopo="municipais" />} />
+            <Route path="desenvolvimento/indicadores-estaduais" element={<IndicadoresDevPage escopo="estaduais" />} />
             <Route path="comparar" element={<ComparisonPage />} />
             <Route path="ranking" element={<RankingPage />} />
           </Route>

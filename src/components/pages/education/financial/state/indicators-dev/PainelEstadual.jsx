@@ -107,7 +107,7 @@ const eixoY = (valores) => {
 
 // ---------------- painel ----------------
 
-const PainelEstadual = ({ indicador, ano0, ano1, ipca = false, onIpca }) => {
+const PainelEstadual = ({ recorte, indicador, ano0, ano1, ipca = false, onIpca }) => {
   const cfg = INDICADORES_ESTADO[indicador];
   const [estado, setEstado] = useState({ carregando: true, erro: null, linhas: null });
   const [tentativa, setTentativa] = useState(0);
@@ -147,7 +147,7 @@ const PainelEstadual = ({ indicador, ano0, ano1, ipca = false, onIpca }) => {
   const corrigido = Boolean(emReais && ipca && correcao.fatores);
   const fator = (ano) => (corrigido ? correcao.fatores[ano] ?? 1 : 1);
   const props = {
-    cfg, indicador, linhas: estado.linhas, fator, corrigido, alvo: correcao.alvo,
+    recorte, cfg, indicador, linhas: estado.linhas, fator, corrigido, alvo: correcao.alvo,
     chave: emReais && onIpca ? <ChaveIpca ativo={ipca} onMudar={onIpca} estado={correcao} /> : null,
   };
   if (cfg.tipo === 'composicao') return <PainelComposicaoEstado {...props} />;
@@ -163,7 +163,7 @@ const nomeArquivo = (indicador, corrigido, alvo) => `opepi-estado-${indicador}${
 
 // ---------- série (um valor por ano) ----------
 
-const PainelSerieEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, chave }) => {
+const PainelSerieEstado = ({ recorte, cfg, indicador, linhas, fator, corrigido, alvo, chave }) => {
   const ref = useRef(null);
   const fmt = formatoEstado(cfg.unidade, corrigido);
   const emReais = cfg.unidade === 'reais';
@@ -242,7 +242,7 @@ const PainelSerieEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, cha
 
   return (
     <section ref={ref} className="bg-white border border-line rounded-xl p-4 sm:p-5 flex flex-col gap-4" aria-label={cfg.titulo}>
-      <Cabecalho cfg={cfg} frase={frase} />
+      <Cabecalho cfg={cfg} frase={frase} recorte={recorte} />
       <Cartoes itens={cartoes} />
       {chave}
       <Legenda itens={legenda} />
@@ -269,7 +269,7 @@ const PainelSerieEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, cha
 
 // ---------- linhas (algumas séries em R$) ----------
 
-const PainelLinhasEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, chave }) => {
+const PainelLinhasEstado = ({ recorte, cfg, indicador, linhas, fator, corrigido, alvo, chave }) => {
   const ref = useRef(null);
   const fmt = formatoEstado('reais', corrigido);
   const extras = cfg.extras || [];
@@ -326,7 +326,7 @@ const PainelLinhasEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, ch
 
   return (
     <section ref={ref} className="bg-white border border-line rounded-xl p-4 sm:p-5 flex flex-col gap-4" aria-label={cfg.titulo}>
-      <Cabecalho cfg={cfg} frase={frase} />
+      <Cabecalho cfg={cfg} frase={frase} recorte={recorte} />
       <Cartoes itens={cartoes} />
       {chave}
       <Legenda itens={legenda} />
@@ -356,7 +356,7 @@ const PainelLinhasEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, ch
 
 // ---------- composição (partes que somam o total) ----------
 
-const PainelComposicaoEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo, chave }) => {
+const PainelComposicaoEstado = ({ recorte, cfg, indicador, linhas, fator, corrigido, alvo, chave }) => {
   const ref = useRef(null);
   const fmt = formatoEstado('reais', corrigido);
   // a cor segue a parte (posição na configuração), não a ordem de tamanho
@@ -433,10 +433,10 @@ const PainelComposicaoEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo
 
   return (
     <section ref={ref} className="bg-white border border-line rounded-xl p-4 sm:p-5 flex flex-col gap-4" aria-label={cfg.titulo}>
-      <Cabecalho cfg={cfg} frase={frase} />
+      <Cabecalho cfg={cfg} frase={frase} recorte={recorte} />
       <Cartoes itens={cartoes} />
       <div className="flex flex-col gap-2">
-        <h4 className="text-base font-bold text-ink">Em {ult.ano}, parte por parte</h4>
+        <h3 className="text-[15px] font-semibold text-ink">Em {ult.ano}, parte por parte</h3>
         <div role="img" aria-label={frase} style={{ width: '100%', height: Math.max(140, barras.length * 34 + 30) }}>
           <ResponsiveContainer>
             <BarChart data={barras} layout="vertical" margin={{ top: 4, right: 64, bottom: 4, left: 0 }} barCategoryGap="22%">
@@ -453,7 +453,7 @@ const PainelComposicaoEstado = ({ cfg, indicador, linhas, fator, corrigido, alvo
       </div>
 
       <div className="flex flex-col gap-2 pt-4 border-t border-line">
-        <h4 className="text-base font-bold text-ink">Ano a ano{corrigido ? ' (corrigido pela inflação)' : ''}</h4>
+        <h3 className="text-[15px] font-semibold text-ink">Ano a ano{corrigido ? ' (corrigido pela inflação)' : ''}</h3>
         {chave}
         <Legenda itens={[...visiveis].reverse().map((p) => ({ tipo: 'quadrado', cor: p.cor, rotulo: p.rotulo }))} />
         <div style={{ width: '100%', height: 340 }}>
